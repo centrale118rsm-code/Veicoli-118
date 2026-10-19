@@ -418,6 +418,31 @@ a{color:var(--blue)}
   .seg-pick{grid-template-columns:repeat(3,1fr)}
 }
 @media print{.fab-new{display:none!important}}
+/* ===== TESSERA AUTOLAVAGGIO ===== */
+.wcard{position:relative;border-radius:18px;padding:20px 22px;color:#fff;background:linear-gradient(135deg,#0a1628 0%,#13294b 48%,#0a7f96 115%);box-shadow:0 10px 28px rgba(10,22,40,.28);overflow:hidden;min-height:210px;height:100%;display:flex;flex-direction:column}
+.wcard::after{content:'';position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;background:rgba(255,255,255,.07)}
+.wcard::before{content:'';position:absolute;right:40px;bottom:-110px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.05)}
+.wcard.low{background:linear-gradient(135deg,#3b0a0e 0%,#7a1018 52%,#e30613 125%)}
+.wcard>*{position:relative;z-index:1}
+.wc-top{display:flex;align-items:center;gap:10px}
+.chip-ic{width:42px;height:31px;border-radius:7px;background:linear-gradient(135deg,#f7d774,#c9a227);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);flex-shrink:0}
+.wc-name{font-weight:800;letter-spacing:1.4px;text-transform:uppercase;font-size:.76rem;opacity:.92;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wc-lbl{font-size:.66rem;text-transform:uppercase;letter-spacing:1.3px;opacity:.7;margin-top:18px;font-weight:800}
+.wc-cred{font-family:var(--mono);font-size:2.5rem;font-weight:700;line-height:1.05;letter-spacing:-.5px}
+.wc-sub{font-size:.8rem;opacity:.85}
+.wc-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:16px}
+.btn-wc{background:#fff;color:var(--navy);font-weight:800;border:none}.btn-wc:hover{background:#e3f6fa;color:var(--navy)}
+.btn-wc-o{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3)}.btn-wc-o:hover{background:rgba(255,255,255,.22);color:#fff}
+.lv-where{grid-template-columns:1fr 1fr!important}
+.lv-where .seg-btn i{color:var(--cyan)}
+.gt-box{border:2px solid var(--cyan);background:var(--cyan-l);border-radius:12px;padding:12px 14px}
+.gt-step{display:flex;gap:8px;align-items:stretch;max-width:260px}
+.gt-step input{font-size:1.5rem;height:52px}.gt-step .btn{width:52px;font-size:1.1rem}
+.rc-sum{display:grid;grid-template-columns:1fr auto;gap:5px 16px;border:1px solid var(--line);background:#fbfcfe;border-radius:12px;padding:12px 14px;font-size:.9rem}
+.rc-sum>div:nth-child(even){text-align:right;font-family:var(--mono);font-weight:700}
+.rc-sum .tot{border-top:1px solid var(--line);padding-top:7px;font-weight:800;font-size:1.05rem;color:var(--cyan)}
+.ric-kv{grid-template-columns:260px 1fr}
+@media(max-width:576px){.ric-kv{grid-template-columns:1fr}.wc-cred{font-size:2.1rem}}
 .valerts .pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:1.5}
 @media(max-width:768px){.card-x>.hd{flex-wrap:wrap}.card-x>.hd .right{flex-wrap:wrap;justify-content:flex-end}}
 
@@ -495,13 +520,14 @@ const KEYS = {
   flotta:'flottaDB_118_SanMarino', tickets:'activeTickets_118_SanMarino',
   notes:'calendarNotes_118_SanMarino', wash:'washHistoryDB_118_SanMarino',
   config:'config_118_SanMarino', plans:'plans_118_SanMarino', kmlog:'kmlog_118_SanMarino',
-  trash:'trash_118_SanMarino', log:'log_118_SanMarino'
+  trash:'trash_118_SanMarino', log:'log_118_SanMarino', tessera:'tesseraLavaggi_118_SanMarino'
 };
 const DOCS = Object.keys(KEYS);
 const MONTHS = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
 const LOG_MAX = 3000;
 
-const DB = { flotta:{}, tickets:[], notes:[], wash:[], config:null, plans:[], kmlog:[], trash:[], log:[] };
+const DB = { flotta:{}, tickets:[], notes:[], wash:[], config:null, plans:[], kmlog:[], trash:[], log:[], tessera:null };
+function emptyTessera() { return {credito:0, ricariche:[], rettifiche:[]}; }
 
 /* ---------- utilità base ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -512,7 +538,7 @@ function jsq(s) { return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\
 let _lastId = 0;
 function uid() { let t = Date.now(); if (t <= _lastId) t = _lastId + 1; _lastId = t; return t; }
 const pad = n => String(n).padStart(2, '0');
-function num(v) { if (v === null || v === undefined || v === '') return null; const n = parseFloat(String(v).replace(/\./g, '').replace(',', '.')); return isNaN(n) ? null : n; }
+function num(v) { if (v === null || v === undefined || v === '') return null; if (typeof v === 'number') return isNaN(v) ? null : v; const s = String(v).trim(); const n = /^-?\d+\.\d{1,2}$/.test(s) ? parseFloat(s) : parseFloat(s.replace(/\./g, '').replace(',', '.')); return isNaN(n) ? null : n; }
 function eur(v) { const n = typeof v === 'number' ? v : num(v); return n === null ? '' : n.toLocaleString('it-IT', {style:'currency', currency:'EUR'}); }
 function kmFmt(v) { const n = num(v); return n === null ? '' : n.toLocaleString('it-IT') + ' km'; }
 function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s*-+>\s*/g, '>').replace(/\s+/g, ' ').trim(); }
@@ -628,6 +654,7 @@ function defaultConfig() {
       ritiro: {nome:'Mezzo ritirato / di nuovo operativo', quando:'Dopo la chiusura (ritiro) di un intervento', gruppi:['autisti'], cc:'', oggetto:'{mezzo} di nuovo OPERATIVO', corpo:'Il veicolo {mezzo} ({targa}) è stato ritirato da {officina} ed è di nuovo operativo.\n\nRitirato da: {operatore}\nData: {data}\nKm: {km}\n\nIntervento eseguito:\n{intervento}\n\n118 San Marino'},
       nota: {nome:'Nota di calendario', quando:'Aggiunta di una nota con "Invia email"', gruppi:['avvisi_note'], cc:'', oggetto:'AVVISO NOTA 118 San Marino', corpo:'Nuova nota per il {dataNota}:\n\n{testo}'},
       scadenza: {nome:'Manutenzioni in scadenza', quando:'Pulsante "Email scadenze" nella pagina Manutenzioni', gruppi:['autisti'], cc:'', oggetto:'Manutenzioni programmate in scadenza - {data}', corpo:'Riepilogo manutenzioni programmate scadute o in scadenza:\n\n{elenco}\n\n118 San Marino'},
+      ricarica: {nome:'Ricarica tessera autolavaggio → Economato', quando:'Dopo una ricarica della tessera a gettoni (pagina Lavaggi)', gruppi:['economato'], cc:'', oggetto:'Ricarica tessera autolavaggio {importo} - {data}', corpo:'Buongiorno,\n\nsi comunica la ricarica della tessera a gettoni dell\'autolavaggio.\n\nRicaricata da: {operatore}\nData ricarica: {data}\nImporto caricato: {importo}\nBonus autolavaggio: {bonus}\nCredito prima della ricarica: {creditoPrima}\nNuovo credito: {credito}\n\nUTILIZZO DAL {periodo}:\nLavaggi con tessera: {nLavaggi}\nGettoni utilizzati: {gettoni} ({spesa})\n\n{elenco}\n\nIn allegato il report in PDF.\n\nCordiali saluti,\n{operatore} - Centrale 118 San Marino'},
       comunicazione: {nome:'Comunicazione generica', quando:'Pulsante "Email" della barra / pagina Comunicazioni', gruppi:['autisti'], cc:'', oggetto:'COMUNICAZIONE 118 ({gruppiNomi})', corpo:'Gentili,\nDa Centrale 118.\n\n[INSERIRE MESSAGGIO]\n\nCordiali saluti, 118 San Marino'}
     },
     pianiModello: [
@@ -642,6 +669,7 @@ function defaultConfig() {
       nomeEnte:'118 SAN MARINO SOCCORSO', titolo:'Piano Manutenzione Veicoli',
       sogliaLavaggio:30, sogliaPreventivo:2600, backupJsonSegnalazione:true,
       suono:true, avvisiAvvio:true, lavaggioPrimoLunedi:true, emailClient:'mailto',
+      tessera:{nome:'Tessera autolavaggio', valoreGettone:1, sogliaBonus:20, bonusPerc:10, creditoBasso:15},
       revisioneModulo:'23/09/25', sessioneAdminMin:30, chiediOperatore:true,
       passwordHash: pwHash('ambulanza')
     },
@@ -804,7 +832,7 @@ function lsGet(d) {
   } catch (e) { return null; }
 }
 function lsSet(d) { try { localStorage.setItem(LS_PREFIX + KEYS[d], JSON.stringify(DB[d])); } catch (e) { console.warn('localStorage pieno?', e); } }
-function emptyDoc(d) { return d === 'flotta' ? {} : d === 'config' ? defaultConfig() : []; }
+function emptyDoc(d) { return d === 'flotta' ? {} : d === 'config' ? defaultConfig() : d === 'tessera' ? emptyTessera() : []; }
 
 const Store = {
   loaded: {}, dirty: new Set(), status: 'wait', statusMsg: 'Connessione…', timer: null, cloudExists: {},
@@ -819,6 +847,9 @@ const Store = {
     // eventuali veicoli presenti nei dati ma non in configurazione: li aggiungo (mai perdere dati)
     Object.keys(DB.flotta).forEach(v => { if (!CFG().veicoli.some(x => x.nome === v)) CFG().veicoli.push({nome:v, targa:'', tipo:'Ambulanza', attivo:true}); });
     ['tickets','notes','wash','plans','kmlog','trash','log'].forEach(d => { if (!Array.isArray(DB[d])) DB[d] = []; });
+    if (!DB.tessera || typeof DB.tessera !== 'object' || Array.isArray(DB.tessera)) DB.tessera = emptyTessera();
+    if (typeof DB.tessera.credito !== 'number' || isNaN(DB.tessera.credito)) DB.tessera.credito = num(DB.tessera.credito) || 0;
+    ['ricariche','rettifiche'].forEach(k => { if (!Array.isArray(DB.tessera[k])) DB.tessera[k] = []; });
     try { const c = JSON.parse(localStorage.getItem(LS_PREFIX + 'autisti_turni_cache') || 'null'); if (Array.isArray(c) && c.length && !CFG().operatori.autisti.length) CFG().operatori.autisti = c; } catch (e) {}
   },
   save(...docs) {
@@ -868,12 +899,12 @@ const Store = {
 /* ---------- BACKUP automatici ---------- */
 const Backup = {
   snapshot() { const o = {}; DOCS.forEach(d => o[d] = DB[d]); return {app:'Veicoli118', versione:APP_VERSION, creato:nowTS(), ...o}; },
-  legacyExport() { return {flottaDB:DB.flotta, activeTickets:DB.tickets, calendarNotes:DB.notes, washDB:DB.wash, config:DB.config, plans:DB.plans, kmlog:DB.kmlog, trash:DB.trash, log:DB.log, timestamp:new Date().toLocaleString(), versione:APP_VERSION}; },
+  legacyExport() { return {flottaDB:DB.flotta, activeTickets:DB.tickets, calendarNotes:DB.notes, washDB:DB.wash, config:DB.config, plans:DB.plans, kmlog:DB.kmlog, trash:DB.trash, log:DB.log, tessera:DB.tessera, timestamp:new Date().toLocaleString(), versione:APP_VERSION}; },
   local() {   // 7 copie giornaliere nel browser
     try {
       const k = LS_PREFIX + 'backup_locali_118'; const arr = JSON.parse(localStorage.getItem(k) || '[]'); const day = todayISO();
       if (arr.length && arr[0].day === day) return;
-      arr.unshift({day, data:JSON.stringify({flotta:DB.flotta, tickets:DB.tickets, notes:DB.notes, wash:DB.wash, plans:DB.plans, kmlog:DB.kmlog})});
+      arr.unshift({day, data:JSON.stringify({flotta:DB.flotta, tickets:DB.tickets, notes:DB.notes, wash:DB.wash, plans:DB.plans, kmlog:DB.kmlog, tessera:DB.tessera})});
       localStorage.setItem(k, JSON.stringify(arr.slice(0, 7)));
     } catch (e) { console.warn('backup locale', e); }
   },
@@ -883,7 +914,7 @@ const Backup = {
     if (idx.includes(day)) return;
     this._busy = true;
     try {
-      await window.Cloud.saveRaw('backup_' + day, {data:JSON.stringify({flotta:DB.flotta, tickets:DB.tickets, notes:DB.notes, wash:DB.wash, plans:DB.plans, kmlog:DB.kmlog, trash:DB.trash}), creato:nowTS(), by:who()});
+      await window.Cloud.saveRaw('backup_' + day, {data:JSON.stringify({flotta:DB.flotta, tickets:DB.tickets, notes:DB.notes, wash:DB.wash, plans:DB.plans, kmlog:DB.kmlog, trash:DB.trash, tessera:DB.tessera}), creato:nowTS(), by:who()});
       idx.unshift(day); const keep = idx.slice(0, 30), drop = idx.slice(30);
       CFG().backupIndex = keep; Store.save('config');
       for (const d of drop) { try { await window.Cloud.del('backup_' + d); } catch (e) {} }
@@ -1010,7 +1041,8 @@ const PLACEHOLDERS = {
   categoria:'Categoria guasto', priorita:'Priorità', fermo:'Avviso fermo macchina', problema:'Descrizione guasto',
   officina:'Officina', dataApp:'Data appuntamento', oraApp:'Ora appuntamento', noteApp:'Note appuntamento',
   noteOfficina:'Note officina', dataRitiro:'Data prevista ritiro', importo:'Importo preventivo', soglia:'Soglia preventivo',
-  intervento:'Intervento eseguito', dataNota:'Data della nota', testo:'Testo nota', elenco:'Elenco scadenze', gruppiNomi:'Nomi gruppi scelti'
+  intervento:'Intervento eseguito', dataNota:'Data della nota', testo:'Testo nota', elenco:'Elenco scadenze / lavaggi', gruppiNomi:'Nomi gruppi scelti',
+  bonus:'Bonus ricarica tessera', creditoPrima:'Credito tessera prima della ricarica', credito:'Credito tessera attuale', periodo:'Inizio periodo del report', nLavaggi:'N. lavaggi con tessera', gettoni:'Gettoni utilizzati', spesa:'Valore gettoni utilizzati'
 };
 function groupById(id) { return (CFG().gruppiEmail || []).find(g => g.id === id); }
 function splitAddr(s) { return String(s || '').split(/[,;\s]+/).map(x => x.trim()).filter(Boolean); }
@@ -2064,39 +2096,139 @@ function washDate(w) { return w.timestamp ? new Date(w.timestamp) : parseDate(w.
 function lastWash(n) { return DB.wash.filter(w => w.mezzo === n).sort((a, b) => (washDate(b) || 0) - (washDate(a) || 0))[0] || null; }
 function washAge(n) { const w = lastWash(n); return w ? daysDiff(washDate(w), new Date()) : null; }
 
+/* =================== TESSERA AUTOLAVAGGIO (gettoni) ===================
+   Il credito è in euro (documento cloud "tessera"). Ogni lavaggio fatto
+   all'autolavaggio scala i gettoni usati; ogni ricarica crea un report
+   con tutti i movimenti non ancora rendicontati (dall'ultima ricarica).
+   ===================================================================== */
+const TCFG = () => SET().tessera;
+function round2(n) { return Math.round((+n || 0) * 100) / 100; }
+function pnum(s) { if (s === null || s === undefined || s === '') return null; const n = parseFloat(String(s).replace(',', '.')); return isNaN(n) ? null : n; }
+function valGettone() { const x = pnum(TCFG().valoreGettone); return x && x > 0 ? x : 1; }
+function gettoniEur(g) { return round2((+g || 0) * valGettone()); }
+function gtxt(n) { n = +n || 0; return `${n} ${n === 1 ? 'gettone' : 'gettoni'}`; }
+function bonusRicarica(imp) { const t = TCFG(), i = +imp || 0, s = pnum(t.sogliaBonus) ?? 0, p = pnum(t.bonusPerc) || 0; return i > 0 && p > 0 && i >= s ? round2(i * p / 100) : 0; }
+function bonusTxt() { const t = TCFG(); return (pnum(t.bonusPerc) || 0) > 0 ? `+${t.bonusPerc}% sulle ricariche da ${eur(pnum(t.sogliaBonus) ?? 0)} in su` : 'nessun bonus'; }
+function creditoTessera() { return round2(DB.tessera.credito); }
+function creditoBasso() { return creditoTessera() < (pnum(TCFG().creditoBasso) ?? 0); }
+function ricaricheOrd() { return DB.tessera.ricariche.slice().sort((a, b) => (b.ts - a.ts) || (b.id - a.id)); }
+function lastRicarica() { return ricaricheOrd()[0] || null; }
+function findRicarica(id) { return DB.tessera.ricariche.find(r => r.id === id); }
+function pendingWash() { return DB.wash.filter(w => w.autolavaggio && !w.ricaricaId).sort((a, b) => (washDate(a) || 0) - (washDate(b) || 0)); }
+function pendingRett() { return DB.tessera.rettifiche.filter(r => !r.ricaricaId).sort((a, b) => a.ts - b.ts); }
+function sumBy(a, f) { return round2(a.reduce((s, x) => s + (+f(x) || 0), 0)); }
+function signEur(n) { n = round2(n); return (n < 0 ? '- ' : '+ ') + eur(Math.abs(n)); }
+const RETT_L = {rettifica:'Rettifica admin', storno:'Storno lavaggio eliminato', ripristino:'Lavaggio ripristinato'};
+/* netto=true: il movimento compensa un lavaggio non ancora rendicontato, quindi non entra nel prossimo report */
+function addRettifica(delta, tipo, motivo, netto = false) {
+  const da = creditoTessera(), a = round2(da + delta);
+  const x = {id:uid(), ts:Date.now(), data:nowTS(), by:who(), tipo, da, a, delta:round2(delta), motivo:String(motivo || '')};
+  if (netto) x.ricaricaId = 'netto';
+  DB.tessera.rettifiche.push(x);
+  DB.tessera.credito = a;
+}
+
+/* =================== REGISTRAZIONE LAVAGGIO =================== */
 function modalLavaggio(mezzo) {
-  const now = new Date();
+  const now = new Date(); const t = TCFG();
   const m = openModal({title:'<i class="fas fa-shower me-2"></i>Registrazione lavaggio', color:'cyan',
-    body:`<div class="row g-2"><div class="col-12"><label class="lbl">Veicolo</label><select class="form-select fw-bold" id="lv-m">${vehOptions(mezzo || '')}</select><div class="small text-muted mt-1" id="lv-last"></div></div>
+    body:`<div class="row g-2">
+      <div class="col-12"><span class="lbl">Dove è stato lavato?</span><div class="seg-pick lv-where" id="lv-dove"><button type="button" class="seg-btn on" data-v="auto"><i class="fas fa-ticket"></i><b>Autolavaggio</b><small>${esc(t.nome)}</small></button><button type="button" class="seg-btn" data-v="altro"><i class="fas fa-warehouse"></i><b>In sede / altro</b><small>senza gettoni</small></button></div><input type="hidden" id="lv-where" value="auto"></div>
+      <div class="col-12" id="lv-gbox"><div class="gt-box"><label class="lbl req" for="lv-g">Quanti gettoni sono stati usati?</label>
+        <div class="gt-step"><button type="button" class="btn btn-light border" data-gs="-1" aria-label="Un gettone in meno"><i class="fas fa-minus"></i></button><input type="number" inputmode="numeric" min="1" step="1" class="form-control text-center mono fw-bold" id="lv-g" placeholder="0"><button type="button" class="btn btn-light border" data-gs="1" aria-label="Un gettone in più"><i class="fas fa-plus"></i></button></div>
+        <div class="small mt-2" id="lv-gprev"></div></div></div>
+      <div class="col-12"><label class="lbl">Veicolo</label><select class="form-select fw-bold" id="lv-m">${vehOptions(mezzo || '')}</select><div class="small text-muted mt-1" id="lv-last"></div></div>
       <div class="col-6"><label class="lbl req">Data</label><input type="date" class="form-control" id="lv-d" value="${isoD(now)}"></div>
       <div class="col-6"><label class="lbl">Ora</label><input type="time" class="form-control" id="lv-h" value="${hhmm(now)}"></div>
-      <div class="col-12"><label class="lbl">Tipo</label><div class="chips" id="lv-tipi">${(CFG().tipiLavaggio || []).map((t, i) => `<span class="chip ${t === 'Completo' || (i === 0 && !CFG().tipiLavaggio.includes('Completo')) ? 'on' : ''}" data-t="${escA(t)}">${esc(t)}</span>`).join('')}</div></div>
+      <div class="col-12"><label class="lbl">Tipo</label><div class="chips" id="lv-tipi">${(CFG().tipiLavaggio || []).map((tp, i) => `<span class="chip ${tp === 'Completo' || (i === 0 && !CFG().tipiLavaggio.includes('Completo')) ? 'on' : ''}" data-t="${escA(tp)}">${esc(tp)}</span>`).join('')}</div></div>
       <div class="col-12">${fieldOp('lv-op', 'Operatore', currentOp(), true)}</div>
       <div class="col-12"><label class="lbl">Note</label><textarea class="form-control" id="lv-n" rows="2"></textarea></div></div>`,
     footer:`<button class="btn btn-outline-dark me-auto" onclick="$$('.modal.show').forEach(x=>bootstrap.Modal.getInstance(x)?.hide());App.go('lavaggi')"><i class="fas fa-history me-1"></i>Storico</button><button class="btn btn-light" data-bs-dismiss="modal">Annulla</button><button class="btn btn-info text-white fw-bold" id="lv-ok">Registra</button>`});
-  const upd = () => { const w = lastWash(v('lv-m', m.el)); $('#lv-last', m.el).innerHTML = w ? `Ultimo lavaggio: <b>${esc(w.data)}</b> (${esc(w.tipo)}, ${esc(w.operatore)})` : 'Nessun lavaggio registrato'; };
-  $('#lv-m', m.el).onchange = upd; upd();
+  const upd = () => { const w = lastWash(v('lv-m', m.el)); $('#lv-last', m.el).innerHTML = w ? `Ultimo lavaggio: <b>${esc(w.data)}</b> (${esc(w.tipo)}, ${esc(w.operatore)}${w.autolavaggio ? ', ' + gtxt(w.gettoni) : ''})` : 'Nessun lavaggio registrato'; };
+  const gprev = () => {
+    const g = Number(v('lv-g', m.el)), cr = creditoTessera(), box = $('#lv-gprev', m.el);
+    if (!Number.isInteger(g) || g < 1) { box.innerHTML = `<span class="text-muted">Credito tessera: <b>${eur(cr)}</b> · 1 gettone = ${eur(valGettone())}</span>`; return; }
+    const after = round2(cr - gettoniEur(g));
+    box.innerHTML = `${gtxt(g)} = <b>${eur(gettoniEur(g))}</b> · credito tessera ${eur(cr)} → <b class="${after < 0 ? 'text-danger' : 'text-success'}">${eur(after)}</b>${after < 0 ? ' <span class="text-danger fw-bold">· credito insufficiente</span>' : ''}`;
+  };
+  $('#lv-m', m.el).onchange = upd; upd(); gprev();
+  $('#lv-g', m.el).addEventListener('input', gprev);
+  $('#lv-gbox', m.el).addEventListener('click', e => { const b = e.target.closest('[data-gs]'); if (!b) return; const i = $('#lv-g', m.el); i.value = Math.max(1, (parseInt(i.value, 10) || 0) + +b.dataset.gs); gprev(); });
+  $('#lv-dove', m.el).onclick = e => {
+    const b = e.target.closest('.seg-btn'); if (!b) return;
+    $$('#lv-dove .seg-btn', m.el).forEach(x => x.classList.toggle('on', x === b)); $('#lv-where', m.el).value = b.dataset.v;
+    $('#lv-gbox', m.el).classList.toggle('d-none', b.dataset.v !== 'auto');
+    if (b.dataset.v === 'auto' && window.innerWidth > 768) $('#lv-g', m.el).focus();
+  };
   $('#lv-tipi', m.el).onclick = e => { const c = e.target.closest('[data-t]'); if (!c) return; $$('[data-t]', m.el).forEach(x => x.classList.toggle('on', x === c)); };
-  $('#lv-ok', m.el).onclick = () => {
+  let busy = false;
+  $('#lv-ok', m.el).onclick = async () => {
+    if (busy) return;
     const mz = v('lv-m', m.el), d = v('lv-d', m.el), h = v('lv-h', m.el) || '00:00', op = v('lv-op', m.el);
     const tp = ($('[data-t].on', m.el) || {}).dataset?.t || 'Completo';
+    const auto = v('lv-where', m.el) === 'auto';
+    let g = 0;
+    if (auto) {
+      g = Number(v('lv-g', m.el));
+      if (!Number.isInteger(g) || g < 1) { toast('Indica quanti gettoni sono stati usati', 'warn'); $('#lv-g', m.el).focus(); return; }
+    }
     if (!d || !op) { toast('Inserire data e operatore', 'warn'); return; }
-    const w = {id:uid(), mezzo:mz, data:fromInputs(d, h), timestamp:parseDate(d + 'T' + h).getTime(), tipo:tp, operatore:op, note:v('lv-n', m.el) || '-', creatoDa:who(), creatoIl:nowTS()};
-    DB.wash.push(w); logA('Lavaggio', `${mz}: ${tp} (${op})`);
-    Store.save('wash'); m.close(); toast(`Lavaggio ${esc(mz)} registrato`, 'ok');
+    busy = true;
+    try {
+      if (auto) {
+        if (g > 40 && !await confirmDlg(`Hai indicato ${gtxt(g)} per un solo lavaggio. Confermi?`)) return;
+        const after = round2(creditoTessera() - gettoniEur(g));
+        if (after < 0 && !await confirmDlg(`Il credito della tessera (${eur(creditoTessera())}) non basta per ${gtxt(g)} (${eur(gettoniEur(g))}).\n\nRegistrare comunque? Il credito risulterà negativo finché la tessera non viene ricaricata o il credito corretto dall'admin.`, {ok:'Registra comunque'})) return;
+      }
+      const w = {id:uid(), mezzo:mz, data:fromInputs(d, h), timestamp:parseDate(d + 'T' + h).getTime(), tipo:tp, operatore:op, note:v('lv-n', m.el) || '-', creatoDa:who(), creatoIl:nowTS()};
+      if (auto) {
+        const imp = gettoniEur(g);
+        DB.tessera.credito = round2(creditoTessera() - imp);
+        Object.assign(w, {autolavaggio:true, gettoni:g, importo:imp, creditoDopo:DB.tessera.credito});
+      }
+      DB.wash.push(w);
+      logA('Lavaggio', `${mz}: ${tp} (${op})${auto ? ` · autolavaggio ${gtxt(g)} (${eur(w.importo)}), credito tessera ${eur(DB.tessera.credito)}` : ''}`);
+      if (auto) Store.save('wash', 'tessera'); else Store.save('wash');
+      m.close();
+      toast(`Lavaggio ${esc(mz)} registrato${auto ? ` · credito tessera ${eur(creditoTessera())}` : ''}`, 'ok');
+      if (auto && creditoBasso()) setTimeout(() => toast(`Credito tessera basso (${eur(creditoTessera())}): va ricaricata`, 'warn', 6000), 700);
+    } finally { busy = false; }
   };
 }
 function filteredWash() {
   return DB.wash.filter(w => { const d = washDate(w); return (!LVF.veicolo || w.mezzo === LVF.veicolo) && (!LVF.tipo || w.tipo === LVF.tipo) && (!LVF.mese || (d && d.getMonth() + 1 === +LVF.mese)) && (!LVF.anno || (d && d.getFullYear() === +LVF.anno)); })
     .sort((a, b) => (washDate(b) || 0) - (washDate(a) || 0));
 }
+
+/* =================== VISTA LAVAGGI =================== */
+function tesseraHTML() {
+  const t = TCFG(), cr = creditoTessera(), low = creditoBasso(), lr = lastRicarica();
+  const pw = pendingWash(), pr = pendingRett(), ric = ricaricheOrd();
+  const spesi = sumBy(pw, w => w.importo), gett = pw.reduce((s, w) => s + (+w.gettoni || 0), 0), nr = sumBy(pr, x => x.delta);
+  return `<div class="row g-3 mb-3"><div class="col-lg-5">
+    <div class="wcard ${low ? 'low' : ''}">
+      <div class="wc-top"><span class="chip-ic"></span><span class="wc-name">${esc(t.nome)}</span><button class="btn btn-sm btn-wc-o ms-auto" onclick="modificaCreditoTessera()" title="Modifica credito (admin)"><i class="fas fa-pen"></i></button></div>
+      <div class="wc-lbl">Credito attuale</div>
+      <div class="wc-cred">${eur(cr)}</div>
+      <div class="wc-sub">${cr > 0 ? `circa ${Math.floor(cr / valGettone() + 1e-9)} gettoni da ${eur(valGettone())}` : 'nessun gettone disponibile'}${low ? ' · <b>credito basso, ricaricare</b>' : ''}</div>
+      <div class="wc-sub mt-1"><i class="fas fa-rotate me-1"></i>${lr ? `Ultima ricarica ${esc(fmtD(lr.ts))} · ${eur(lr.importo)} da ${esc(lr.operatore)}` : 'Nessuna ricarica registrata'}</div>
+      <div class="wc-acts"><button class="btn btn-wc" onclick="ricaricaTessera()"><i class="fas fa-plus-circle me-1"></i>Ricarica tessera</button><button class="btn btn-wc-o" onclick="movimentiTessera()"><i class="fas fa-list me-1"></i>Movimenti</button></div>
+    </div></div>
+    <div class="col-lg-7"><div class="card-x mb-0 h-100"><div class="hd"><span class="ic ic-cyan"><i class="fas fa-ticket"></i></span>Utilizzo dall'ultima ricarica<span class="right small text-muted fw-normal">${lr ? 'dal ' + esc(lr.data) : 'nessuna ricarica ancora'}</span></div>
+      <div class="bd"><div class="minis mb-2"><div class="mini"><div class="v">${pw.length}</div><div class="t">Lavaggi con tessera</div></div><div class="mini"><div class="v">${gett}</div><div class="t">Gettoni usati</div></div><div class="mini"><div class="v">${eur(spesi)}</div><div class="t">Spesi</div></div>${pr.length ? `<div class="mini"><div class="v">${signEur(nr)}</div><div class="t">Rettifiche</div></div>` : ''}</div>
+      <div class="small text-muted">Bonus autolavaggio: ${esc(bonusTxt())}. Alla prossima ricarica questi movimenti entrano nel report per l'Economato.</div>
+      ${ric.length ? `<div class="sec-title">Ricariche (${ric.length})</div><div class="tbl-wrap" style="max-height:230px"><table class="tbl"><thead><tr><th>Data</th><th>Da</th><th>Importo</th><th>Bonus</th><th>Credito dopo</th><th>Email</th><th></th></tr></thead><tbody>${ric.map(r => `<tr><td class="nowrap">${esc(r.data)}</td><td>${esc(r.operatore)}</td><td class="fw-bold nowrap">${eur(r.importo)}</td><td class="nowrap">${r.bonus ? '+' + eur(r.bonus) : '–'}</td><td class="nowrap">${eur(r.creditoDopo)}</td><td>${r.emailInviata ? '<span class="pill pill-green">inviata</span>' : '<span class="pill pill-gray">da inviare</span>'}</td><td class="text-end"><button class="btn btn-sm btn-outline-primary" onclick="reportRicarica(${r.id})"><i class="fas fa-file-alt me-1"></i>Report</button></td></tr>`).join('')}</tbody></table></div>` : ''}
+    </div></div></div></div>`;
+}
 function renderLavaggi() {
   const el = $('#view-lavaggi'); const soglia = SET().sogliaLavaggio;
   const years = [...new Set(DB.wash.map(w => washDate(w)?.getFullYear()).filter(Boolean))].sort((a, b) => b - a);
   const f = filteredWash(); const tipi = CFG().tipiLavaggio || [];
+  const fg = f.reduce((s, w) => s + (w.autolavaggio ? +w.gettoni || 0 : 0), 0);
   el.innerHTML = `
     <div class="view-title"><h2><i class="fas fa-shower text-info me-2"></i>Lavaggi</h2><span class="sub">Avviso se un mezzo non viene lavato da più di ${soglia} giorni</span>
-      <div class="actions"><button class="btn btn-sm btn-info text-white fw-bold" onclick="modalLavaggio()"><i class="fas fa-plus me-1"></i>Registra lavaggio</button></div></div>
+      <div class="actions"><button class="btn btn-sm btn-outline-info fw-bold" onclick="ricaricaTessera()"><i class="fas fa-ticket me-1"></i>Ricarica tessera</button><button class="btn btn-sm btn-info text-white fw-bold" onclick="modalLavaggio()"><i class="fas fa-plus me-1"></i>Registra lavaggio</button></div></div>
+    ${tesseraHTML()}
     <div class="fleet">${vehicles().map(vh => { const a = washAge(vh.nome); const w = lastWash(vh.nome);
       return `<div class="vcard ${vehClass(vh.nome)}" onclick="modalLavaggio('${jsq(vh.nome)}')"><div class="top"><div class="vic"><i class="fas fa-shower"></i></div><div><div class="nm">${esc(vh.nome)}</div><div class="ty">${w ? esc(w.tipo) + ' · ' + esc(w.operatore) : 'mai registrato'}</div></div></div>
         <div class="vmeta"><span class="${a === null || a > soglia ? 'warn' : a > soglia * .75 ? 'amb' : 'ok'}"><i class="fas ${a === null || a > soglia ? 'fa-exclamation-triangle' : 'fa-check'}"></i>${a === null ? 'Mai lavato' : a === 0 ? 'Lavato oggi' : `Lavato ${a} gg fa`}</span><span><i class="far fa-calendar"></i>${w ? esc(w.data) : '–'}</span></div></div>`; }).join('')}</div>
@@ -2106,23 +2238,25 @@ function renderLavaggi() {
       <div class="f"><span class="lbl">Mese</span><select class="form-select" id="lvf-m"><option value="">Tutti</option>${MONTHS.map((n, i) => `<option value="${i + 1}" ${+LVF.mese === i + 1 ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       <div class="f"><span class="lbl">Anno</span><select class="form-select" id="lvf-a"><option value="">Tutti</option>${years.map(n => `<option ${+LVF.anno === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       <div class="f ms-auto" style="min-width:auto"><span class="lbl">&nbsp;</span><div class="d-flex gap-1"><button class="btn btn-sm btn-light border" onclick="Object.assign(LVF,{veicolo:'',mese:'',anno:'',tipo:''});renderLavaggi()"><i class="fas fa-undo"></i></button><button class="btn btn-sm btn-outline-primary" onclick="stampaLavaggi()"><i class="fas fa-print me-1"></i>Stampa</button><button class="btn btn-sm btn-outline-danger" onclick="pdfLavaggi()"><i class="fas fa-file-pdf me-1"></i>PDF</button><button class="btn btn-sm btn-outline-success" onclick="excelLavaggi()"><i class="fas fa-file-excel me-1"></i>Excel</button></div></div></div>
-      <div class="p-3 border-bottom"><div class="minis"><div class="mini"><div class="v">${f.length}</div><div class="t">Totali</div></div>${tipi.map(t => `<div class="mini"><div class="v">${f.filter(w => w.tipo === t).length}</div><div class="t">${esc(t)}</div></div>`).join('')}${vehNames(true).map(n => `<div class="mini"><div class="v">${f.filter(w => w.mezzo === n).length}</div><div class="t">${esc(n)}</div></div>`).join('')}</div></div>
-      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Data</th><th>Veicolo</th><th>Tipo</th><th>Operatore</th><th>Note</th><th></th></tr></thead><tbody>
-      ${f.map((w, i) => `<tr><td class="text-muted small">${f.length - i}</td><td class="fw-bold nowrap">${esc(w.data)}</td><td class="fw-bold text-primary nowrap">${esc(w.mezzo)}</td><td><span class="pill ${({Esterno:'pill-blue', Interno:'pill-amber', Completo:'pill-green', Sanificazione:'pill-red'})[w.tipo] || 'pill-cyan'}">${esc(w.tipo)}</span></td><td>${esc(w.operatore)}${w.creatoDa && w.creatoDa !== w.operatore ? `<div class="small text-muted">ins. ${esc(w.creatoDa)}</div>` : ''}</td><td class="small text-muted"><em>${esc(w.note)}</em></td><td class="text-end"><button class="btn btn-sm btn-outline-danger border-0" onclick="eliminaLavaggio(${w.id})" title="Elimina"><i class="fas fa-trash"></i></button></td></tr>`).join('') || '<tr><td colspan="7"><div class="empty"><i class="fas fa-shower"></i>Nessun lavaggio trovato</div></td></tr>'}
+      <div class="p-3 border-bottom"><div class="minis"><div class="mini"><div class="v">${f.length}</div><div class="t">Totali</div></div><div class="mini"><div class="v">${fg}</div><div class="t">Gettoni (${eur(gettoniEur(fg))})</div></div>${tipi.map(t => `<div class="mini"><div class="v">${f.filter(w => w.tipo === t).length}</div><div class="t">${esc(t)}</div></div>`).join('')}${vehNames(true).map(n => `<div class="mini"><div class="v">${f.filter(w => w.mezzo === n).length}</div><div class="t">${esc(n)}</div></div>`).join('')}</div></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Data</th><th>Veicolo</th><th>Tipo</th><th>Tessera</th><th>Operatore</th><th>Note</th><th></th></tr></thead><tbody>
+      ${f.map((w, i) => `<tr><td class="text-muted small">${f.length - i}</td><td class="fw-bold nowrap">${esc(w.data)}</td><td class="fw-bold text-primary nowrap">${esc(w.mezzo)}</td><td><span class="pill ${({Esterno:'pill-blue', Interno:'pill-amber', Completo:'pill-green', Sanificazione:'pill-red'})[w.tipo] || 'pill-cyan'}">${esc(w.tipo)}</span></td><td class="nowrap">${w.autolavaggio ? `<span class="pill pill-cyan"><i class="fas fa-ticket"></i>${gtxt(w.gettoni)}</span><div class="small text-muted">${eur(w.importo)}</div>` : '<span class="text-muted small">–</span>'}</td><td>${esc(w.operatore)}${w.creatoDa && w.creatoDa !== w.operatore ? `<div class="small text-muted">ins. ${esc(w.creatoDa)}</div>` : ''}</td><td class="small text-muted"><em>${esc(w.note)}</em></td><td class="text-end"><button class="btn btn-sm btn-outline-danger border-0" onclick="eliminaLavaggio(${w.id})" title="Elimina"><i class="fas fa-trash"></i></button></td></tr>`).join('') || '<tr><td colspan="8"><div class="empty"><i class="fas fa-shower"></i>Nessun lavaggio trovato</div></td></tr>'}
       </tbody></table></div></div>`;
   [['lvf-v', 'veicolo'], ['lvf-t', 'tipo'], ['lvf-m', 'mese'], ['lvf-a', 'anno']].forEach(([id, k]) => $('#' + id).onchange = e => { LVF[k] = e.target.value; renderLavaggi(); });
 }
 async function eliminaLavaggio(id) {
   const w = DB.wash.find(x => x.id === id); if (!w) return;
   if (!await Admin.require('Eliminazione protetta')) return;
-  if (!await confirmDlg(`Eliminare il lavaggio ${esc(w.mezzo)} del ${esc(w.data)}?\nResterà nel cestino.`, {danger:true})) return;
+  if (!await confirmDlg(`Eliminare il lavaggio ${esc(w.mezzo)} del ${esc(w.data)}?\nResterà nel cestino.${w.autolavaggio ? `\n\n${gtxt(w.gettoni)} (${eur(w.importo)}) verranno riaccreditati sulla tessera.` : ''}`, {danger:true})) return;
   toTrash('lavaggio', w, {mezzo:w.mezzo}); DB.wash = DB.wash.filter(x => x.id !== id);
-  logA('Eliminazione', `Lavaggio ${w.mezzo} del ${w.data} spostato nel cestino`); Store.save('wash');
+  if (w.autolavaggio) addRettifica(+w.importo || 0, 'storno', `Lavaggio eliminato: ${w.mezzo} del ${w.data} (${gtxt(w.gettoni)})`, !w.ricaricaId);
+  logA('Eliminazione', `Lavaggio ${w.mezzo} del ${w.data} spostato nel cestino${w.autolavaggio ? ` · riaccreditati ${eur(w.importo)} sulla tessera` : ''}`);
+  if (w.autolavaggio) Store.save('wash', 'tessera'); else Store.save('wash');
 }
 function lavDesc() { return [LVF.veicolo, LVF.tipo, LVF.mese && MONTHS[LVF.mese - 1], LVF.anno].filter(Boolean).join(' - ') || 'Tutti i veicoli - Tutti i periodi'; }
 function stampaLavaggi() {
   const f = filteredWash(); if (!f.length) { toast('Nessun lavaggio', 'warn'); return; }
-  const h = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Lavaggi 118</title><style>body{font-family:Arial;margin:20px}h1{color:#0055a5;font-size:20px;text-align:center}h2{color:#555;font-size:13px;text-align:center;font-weight:normal}table{width:100%;border-collapse:collapse;font-size:11px}th{background:#0055a5;color:#fff;padding:8px}td{padding:6px;border-bottom:1px solid #ddd}tr:nth-child(even){background:#f5f7fa}@media print{@page{margin:1cm;size:A4 landscape}}</style></head><body><h1>${esc(SET().nomeEnte)}</h1><h2>Storico Lavaggi - ${esc(lavDesc())}</h2><p style="font-size:10px;color:#666">Data: ${fmtDT(new Date())} | Totale: ${f.length} | Stampato da: ${esc(who())}</p><table><tr><th>#</th><th>Data</th><th>Veicolo</th><th>Tipo</th><th>Operatore</th><th>Note</th></tr>${f.map((w, i) => `<tr><td>${i + 1}</td><td>${esc(w.data)}</td><td><strong>${esc(w.mezzo)}</strong></td><td>${esc(w.tipo)}</td><td>${esc(w.operatore)}</td><td><em>${esc(w.note)}</em></td></tr>`).join('')}</table></body></html>`;
+  const h = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Lavaggi 118</title><style>body{font-family:Arial;margin:20px}h1{color:#0055a5;font-size:20px;text-align:center}h2{color:#555;font-size:13px;text-align:center;font-weight:normal}table{width:100%;border-collapse:collapse;font-size:11px}th{background:#0055a5;color:#fff;padding:8px}td{padding:6px;border-bottom:1px solid #ddd}tr:nth-child(even){background:#f5f7fa}@media print{@page{margin:1cm;size:A4 landscape}}</style></head><body><h1>${esc(SET().nomeEnte)}</h1><h2>Storico Lavaggi - ${esc(lavDesc())}</h2><p style="font-size:10px;color:#666">Data: ${fmtDT(new Date())} | Totale: ${f.length} | Stampato da: ${esc(who())}</p><table><tr><th>#</th><th>Data</th><th>Veicolo</th><th>Tipo</th><th>Gettoni</th><th>Operatore</th><th>Note</th></tr>${f.map((w, i) => `<tr><td>${i + 1}</td><td>${esc(w.data)}</td><td><strong>${esc(w.mezzo)}</strong></td><td>${esc(w.tipo)}</td><td>${w.autolavaggio ? esc(gtxt(w.gettoni)) : '-'}</td><td>${esc(w.operatore)}</td><td><em>${esc(w.note)}</em></td></tr>`).join('')}</table></body></html>`;
   const pw = window.open('', '_blank'); if (!pw) { toast('Consenti i popup per stampare', 'warn'); return; } pw.document.write(h); pw.document.close(); setTimeout(() => pw.print(), 500);
 }
 async function pdfLavaggi() {
@@ -2132,11 +2266,186 @@ async function pdfLavaggi() {
     doc.setFontSize(18); doc.setFont('helvetica', 'bold'); doc.setTextColor(0, 85, 165); doc.text(SET().nomeEnte, 148, 18, {align:'center'});
     doc.setFontSize(12); doc.setFont('helvetica', 'normal'); doc.setTextColor(80); doc.text('Storico Lavaggi Veicoli', 148, 26, {align:'center'});
     doc.setFontSize(9); doc.text(`Filtro: ${lavDesc()}`, 14, 34); doc.text(`Data: ${fmtDT(new Date())} | Tot: ${f.length} | ${who()}`, 14, 39);
-    doc.autoTable({startY:44, head:[['#', 'Data', 'Veicolo', 'Tipo', 'Operatore', 'Note']], body:f.map((w, i) => [i + 1, w.data, w.mezzo, w.tipo, w.operatore, w.note || '-']), theme:'grid', headStyles:{fillColor:[0, 85, 165], fontSize:9}, bodyStyles:{fontSize:8, cellPadding:3}, alternateRowStyles:{fillColor:[245, 247, 250]}, margin:{left:14, right:14}});
+    doc.autoTable({startY:44, head:[['#', 'Data', 'Veicolo', 'Tipo', 'Gettoni', 'Operatore', 'Note']], body:f.map((w, i) => [i + 1, w.data, w.mezzo, w.tipo, w.autolavaggio ? gtxt(w.gettoni) : '-', w.operatore, w.note || '-']), theme:'grid', headStyles:{fillColor:[0, 85, 165], fontSize:9}, bodyStyles:{fontSize:8, cellPadding:3}, alternateRowStyles:{fillColor:[245, 247, 250]}, margin:{left:14, right:14}});
     doc.save(`Lavaggi_118_${lavDesc().replace(/[^a-zA-Z0-9]/g, '_')}_${todayISO()}.pdf`);
   } catch (e) { toast('Errore PDF: ' + esc(e.message), 'err'); }
 }
-function excelLavaggi() { exportExcel([{name:'Lavaggi', head:['Data', 'Veicolo', 'Tipo', 'Operatore', 'Note', 'Inserito da'], rows:filteredWash().map(w => [w.data, w.mezzo, w.tipo, w.operatore, w.note, w.creatoDa || ''])}], `Lavaggi_118_${todayISO()}.xlsx`); }
+function excelLavaggi() { exportExcel([{name:'Lavaggi', head:['Data', 'Veicolo', 'Tipo', 'Autolavaggio', 'Gettoni', 'Importo €', 'Operatore', 'Note', 'Inserito da'], rows:filteredWash().map(w => [w.data, w.mezzo, w.tipo, w.autolavaggio ? 'Sì' : 'No', w.autolavaggio ? +w.gettoni : '', w.autolavaggio ? +w.importo : '', w.operatore, w.note, w.creatoDa || ''])}], `Lavaggi_118_${todayISO()}.xlsx`); }
+
+/* =================== RICARICA TESSERA + REPORT =================== */
+function ricaricaTessera() {
+  const now = new Date(), t = TCFG(), pw = pendingWash();
+  const m = openModal({title:'<i class="fas fa-ticket me-2"></i>Ricarica tessera autolavaggio', color:'cyan',
+    body:`<div class="row g-2">
+      <div class="col-12">${fieldOp('rc-op', 'Chi ha caricato', currentOp(), true)}</div>
+      <div class="col-md-6"><label class="lbl req" for="rc-imp">Importo caricato (€)</label><input type="number" inputmode="decimal" min="0" step="0.01" class="form-control form-control-lg mono fw-bold" id="rc-imp" placeholder="0,00">
+        <div class="chips mt-1" id="rc-quick">${[10, 20, 30, 50, 100].map(x => `<span class="chip" data-imp="${x}">${eur(x)}</span>`).join('')}</div></div>
+      <div class="col-md-3 col-6"><label class="lbl">Data</label><input type="date" class="form-control" id="rc-d" value="${isoD(now)}"></div>
+      <div class="col-md-3 col-6"><label class="lbl">Ora</label><input type="time" class="form-control" id="rc-h" value="${hhmm(now)}"></div>
+      <div class="col-12"><div class="rc-sum" id="rc-sum"></div></div>
+      <div class="col-12"><label class="lbl">Note</label><input class="form-control" id="rc-n" placeholder="es. numero scontrino"></div>
+      <div class="col-12 small text-muted"><i class="fas fa-file-alt me-1"></i>Alla conferma viene generato il report dall'ultima ricarica (${pw.length} ${pw.length === 1 ? 'lavaggio' : 'lavaggi'} con tessera, ${gtxt(pw.reduce((s, w) => s + (+w.gettoni || 0), 0))}) da scaricare in PDF, stampare e inviare all'Economato.</div></div>`,
+    footer:`<button class="btn btn-light" data-bs-dismiss="modal">Annulla</button><button class="btn btn-info text-white fw-bold" id="rc-ok"><i class="fas fa-check me-1"></i>Registra ricarica</button>`});
+  const sum = () => {
+    const imp = pnum(v('rc-imp', m.el)) || 0, b = bonusRicarica(imp), cr = creditoTessera();
+    $('#rc-sum', m.el).innerHTML = `<div>Credito attuale</div><div>${eur(cr)}</div>
+      <div>Importo caricato</div><div>+ ${eur(imp)}</div>
+      <div>Bonus autolavaggio</div><div>${b ? `<span class="text-success fw-bold">+ ${eur(b)}</span> <span class="small text-muted">(${esc(t.bonusPerc)}%)</span>` : `<span class="small text-muted">${(pnum(t.bonusPerc) || 0) > 0 ? `nessuno · il ${esc(t.bonusPerc)}% scatta da ${eur(pnum(t.sogliaBonus) ?? 0)}` : 'nessuno'}</span>`}</div>
+      <div class="tot">Nuovo credito</div><div class="tot">${eur(round2(cr + imp + b))}</div>`;
+  };
+  $('#rc-imp', m.el).addEventListener('input', sum); sum();
+  $('#rc-quick', m.el).onclick = e => { const c = e.target.closest('[data-imp]'); if (!c) return; $('#rc-imp', m.el).value = c.dataset.imp; $$('#rc-quick .chip', m.el).forEach(x => x.classList.toggle('on', x === c)); sum(); };
+  m.el.addEventListener('shown.bs.modal', () => { if (window.innerWidth > 768) $('#rc-imp', m.el).focus(); });
+  let busy = false;
+  $('#rc-ok', m.el).onclick = async () => {
+    if (busy) return;
+    const op = v('rc-op', m.el), imp = round2(pnum(v('rc-imp', m.el)) || 0), d = v('rc-d', m.el) || todayISO(), h = v('rc-h', m.el) || hhmm(new Date());
+    if (!op) { toast('Indica chi ha caricato la tessera', 'warn'); return; }
+    if (imp <= 0) { toast('Indica l\'importo caricato', 'warn'); $('#rc-imp', m.el).focus(); return; }
+    busy = true;
+    try {
+      if (imp > 300 && !await confirmDlg(`Confermi una ricarica di ${eur(imp)}?`)) return;
+      const ts = parseDate(d + 'T' + h).getTime();
+      const ws = pendingWash(), rt = pendingRett(), prev = lastRicarica();
+      const spesa = sumBy(ws, w => w.importo), gett = ws.reduce((s, w) => s + (+w.gettoni || 0), 0), nr = sumBy(rt, x => x.delta);
+      const prima = creditoTessera(), bonus = bonusRicarica(imp), accr = round2(imp + bonus), dopo = round2(prima + accr);
+      const first = [...ws.map(w => washDate(w)?.getTime() || 0), ...rt.map(x => x.ts)].filter(Boolean).sort((a, b) => a - b)[0];
+      const r = {id:uid(), ts, data:fromInputs(d, h), operatore:op, importo:imp, bonus, bonusPerc:pnum(TCFG().bonusPerc) || 0, sogliaBonus:pnum(TCFG().sogliaBonus) ?? 0,
+        accreditato:accr, creditoPrima:prima, creditoDopo:dopo, creditoInizio:round2(prima + spesa - nr),
+        dalTs:prev ? prev.ts : (first || null), dalData:prev ? prev.data : (first ? fmtDT(first) : ''), dopoRicarica:!!prev,
+        nLavaggi:ws.length, gettoni:gett, spesa, rettifiche:nr, valoreGettone:valGettone(), note:v('rc-n', m.el),
+        righe:ws.map(w => ({id:w.id, data:w.data, mezzo:w.mezzo, tipo:w.tipo, operatore:w.operatore, gettoni:+w.gettoni || 0, importo:+w.importo || 0})),
+        righeRett:rt.map(x => ({id:x.id, data:x.data, by:x.by, tipo:x.tipo, motivo:x.motivo, delta:x.delta})),
+        emailInviata:null, creatoDa:who(), creatoIl:nowTS()};
+      ws.forEach(w => w.ricaricaId = r.id); rt.forEach(x => x.ricaricaId = r.id);
+      DB.tessera.ricariche.push(r); DB.tessera.credito = dopo;
+      logA('Tessera', `Ricarica tessera ${eur(imp)}${bonus ? ' + bonus ' + eur(bonus) : ''} da ${op} · credito ${eur(prima)} → ${eur(dopo)} · report: ${ws.length} lavaggi, ${gtxt(gett)}`);
+      Store.save('tessera', 'wash'); m.close();
+      toast(`Tessera ricaricata · nuovo credito ${eur(dopo)}`, 'ok');
+      setTimeout(() => reportRicarica(r.id), 400);
+    } finally { busy = false; }
+  };
+}
+function ricRows(r) {
+  const rows = [
+    ['Periodo', `dal ${r.dalData || 'primo utilizzo'} al ${r.data}`],
+    [r.dopoRicarica ? `Credito dopo la ricarica del ${String(r.dalData).split(' ')[0]}` : 'Credito a inizio periodo', eur(r.creditoInizio)],
+    ['Lavaggi con tessera', String(r.nLavaggi)],
+    ['Gettoni utilizzati', `${r.gettoni} (- ${eur(r.spesa)})`]
+  ];
+  if (r.rettifiche) rows.push(['Rettifiche credito', signEur(r.rettifiche)]);
+  rows.push(['Credito residuo prima della ricarica', eur(r.creditoPrima)], ['Importo ricaricato', '+ ' + eur(r.importo)],
+    ['Bonus autolavaggio', r.bonus ? `+ ${eur(r.bonus)} (${r.bonusPerc}% da ${eur(r.sogliaBonus)} in su)` : 'nessuno'],
+    ['NUOVO CREDITO TESSERA', eur(r.creditoDopo)], ['Ricaricata da', r.operatore]);
+  if (r.note) rows.push(['Note', r.note]);
+  return rows;
+}
+function ricReportBody(r) {
+  const rg = r.righe || [], rr = r.righeRett || [];
+  return `<div class="kv mb-3 ric-kv">${ricRows(r).map(([a, b]) => `<div>${esc(a)}</div><div class="${a.startsWith('NUOVO') ? 'fw-bold fs-5 text-info' : ''}">${esc(b)}</div>`).join('')}</div>
+    <div class="sec-title">Lavaggi effettuati con la tessera (${rg.length})</div>
+    ${rg.length ? `<div class="tbl-wrap" style="max-height:40vh"><table class="tbl"><thead><tr><th>#</th><th>Data</th><th>Veicolo</th><th>Tipo</th><th>Operatore</th><th>Gettoni</th><th>Importo</th></tr></thead><tbody>${rg.map((w, i) => `<tr><td class="text-muted small">${i + 1}</td><td class="nowrap">${esc(w.data)}</td><td class="fw-bold">${esc(w.mezzo)}</td><td>${esc(w.tipo)}</td><td>${esc(w.operatore)}</td><td class="mono">${w.gettoni}</td><td class="nowrap">${eur(w.importo)}</td></tr>`).join('')}<tr><td colspan="5" class="fw-bold text-end">Totale</td><td class="mono fw-bold">${r.gettoni}</td><td class="fw-bold nowrap">${eur(r.spesa)}</td></tr></tbody></table></div>` : '<div class="small text-muted">Nessun lavaggio con tessera nel periodo.</div>'}
+    ${rr.length ? `<div class="sec-title">Rettifiche del credito (${rr.length})</div><table class="tbl"><tbody>${rr.map(x => `<tr><td class="nowrap small">${esc(x.data)}</td><td class="small">${esc(RETT_L[x.tipo] || x.tipo)} · ${esc(x.by)}</td><td class="small">${esc(x.motivo)}</td><td class="nowrap fw-bold">${signEur(x.delta)}</td></tr>`).join('')}</tbody></table>` : ''}`;
+}
+function reportRicarica(id) {
+  const r = findRicarica(id); if (!r) return;
+  openModal({id:'ric-report', title:`<i class="fas fa-file-invoice me-2"></i>Report ricarica tessera · ${esc(fmtD(r.ts))}`, color:'cyan', size:'modal-lg',
+    body:`${r.emailInviata ? `<div class="alert alert-success py-2 small"><i class="fas fa-check me-1"></i>Email all'Economato preparata il ${esc(r.emailInviata.data)} da ${esc(r.emailInviata.by)}.</div>` : '<div class="alert alert-light border py-2 small"><i class="fas fa-envelope me-1"></i>Scarica il PDF e invia il report all\'Economato con il pulsante verde: il PDF viene scaricato e l\'email preparata, ti basta allegarlo.</div>'}${ricReportBody(r)}`,
+    footer:`<button class="btn btn-outline-primary" onclick="stampaRicarica(${r.id})"><i class="fas fa-print me-1"></i>Stampa</button><button class="btn btn-outline-danger" onclick="pdfRicarica(${r.id})"><i class="fas fa-file-pdf me-1"></i>Scarica PDF</button><button class="btn btn-success fw-bold" onclick="emailRicarica(${r.id})"><i class="fas fa-envelope me-1"></i>Email Economato</button>`});
+}
+function ricFileName(r) { return `Ricarica_tessera_lavaggi_${isoD(r.ts)}.pdf`; }
+function stampaRicarica(id) {
+  const r = findRicarica(id); if (!r) return; const rg = r.righe || [], rr = r.righeRett || [];
+  const h = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Report ricarica tessera ${esc(fmtD(r.ts))}</title><style>body{font-family:Arial,sans-serif;margin:24px;color:#111}h1{color:#0055a5;font-size:19px;text-align:center;margin:0}h2{font-size:14px;text-align:center;font-weight:normal;color:#444;margin:4px 0 16px}h3{font-size:12px;text-transform:uppercase;color:#0055a5;margin:18px 0 6px;border-bottom:2px solid #0055a5;padding-bottom:3px}table{width:100%;border-collapse:collapse;font-size:11px}td,th{border:1px solid #aaa;padding:5px 7px;text-align:left}th{background:#e8f0fb}.k{width:45%;background:#f5f7fa;font-weight:bold}.tot td{font-weight:bold;font-size:13px;background:#e3f6fa}.r{text-align:right}.sig{display:flex;gap:30px;margin-top:40px;font-size:11px}.sig div{flex:1;border-top:1px solid #000;padding-top:4px}.foot{margin-top:24px;font-size:9px;color:#666;text-align:center}@media print{@page{margin:1.2cm;size:A4 portrait}}</style></head><body>
+    <h1>${esc(SET().nomeEnte)}</h1><h2>Report ricarica ${esc(TCFG().nome.toLowerCase())}</h2>
+    <h3>Riepilogo</h3><table>${ricRows(r).map(([a, b]) => `<tr class="${a.startsWith('NUOVO') ? 'tot' : ''}"><td class="k">${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>
+    <h3>Lavaggi effettuati con la tessera (${rg.length})</h3>${rg.length ? `<table><tr><th>#</th><th>Data</th><th>Veicolo</th><th>Tipo</th><th>Operatore</th><th class="r">Gettoni</th><th class="r">Importo</th></tr>${rg.map((w, i) => `<tr><td>${i + 1}</td><td>${esc(w.data)}</td><td><b>${esc(w.mezzo)}</b></td><td>${esc(w.tipo)}</td><td>${esc(w.operatore)}</td><td class="r">${w.gettoni}</td><td class="r">${eur(w.importo)}</td></tr>`).join('')}<tr class="tot"><td colspan="5" class="r">Totale</td><td class="r">${r.gettoni}</td><td class="r">${eur(r.spesa)}</td></tr></table>` : '<p style="font-size:11px">Nessun lavaggio con tessera nel periodo.</p>'}
+    ${rr.length ? `<h3>Rettifiche del credito</h3><table><tr><th>Data</th><th>Tipo</th><th>Motivo</th><th class="r">Variazione</th></tr>${rr.map(x => `<tr><td>${esc(x.data)}</td><td>${esc(RETT_L[x.tipo] || x.tipo)} (${esc(x.by)})</td><td>${esc(x.motivo)}</td><td class="r">${esc(signEur(x.delta))}</td></tr>`).join('')}</table>` : ''}
+    <div class="sig"><div>Ricarica effettuata da: <b>${esc(r.operatore)}</b><br><br>Firma</div><div>Visto Economato<br><br>Firma</div></div>
+    <div class="foot">Documento generato dal gestionale "${esc(SET().titolo)}" il ${fmtDT(new Date())} da ${esc(who())}</div></body></html>`;
+  const pw = window.open('', '_blank'); if (!pw) { toast('Consenti i popup per stampare', 'warn'); return; } pw.document.write(h); pw.document.close(); setTimeout(() => pw.print(), 500);
+  logA('Tessera', `Stampato report ricarica del ${r.data}`);
+}
+async function pdfRicarica(id) {
+  const r = findRicarica(id); if (!r) return false; const rg = r.righe || [], rr = r.righeRett || [];
+  try {
+    await loadPDF(); const {jsPDF} = window.jspdf, doc = new jsPDF('portrait', 'mm', 'a4');
+    doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(0, 85, 165); doc.text(SET().nomeEnte, 105, 16, {align:'center'});
+    doc.setFontSize(11.5); doc.setFont('helvetica', 'normal'); doc.setTextColor(70); doc.text('Report ricarica ' + TCFG().nome.toLowerCase(), 105, 23, {align:'center'});
+    doc.setDrawColor(0, 85, 165); doc.setLineWidth(.6); doc.line(14, 27, 196, 27);
+    doc.autoTable({startY:32, body:ricRows(r), theme:'grid', bodyStyles:{fontSize:9.5, cellPadding:2.6, textColor:20}, columnStyles:{0:{cellWidth:82, fontStyle:'bold', fillColor:[245, 247, 250]}},
+      didParseCell:c => { if (String(c.row.raw[0]).startsWith('NUOVO')) { c.cell.styles.fontStyle = 'bold'; c.cell.styles.fontSize = 11; c.cell.styles.fillColor = [227, 246, 250]; } }, margin:{left:14, right:14}});
+    let y = doc.lastAutoTable.finalY + 9;
+    doc.setFontSize(10.5); doc.setFont('helvetica', 'bold'); doc.setTextColor(0, 85, 165); doc.text(`Lavaggi effettuati con la tessera (${rg.length})`, 14, y);
+    if (rg.length) {
+      doc.autoTable({startY:y + 3, head:[['#', 'Data', 'Veicolo', 'Tipo', 'Operatore', 'Gettoni', 'Importo']], body:rg.map((w, i) => [i + 1, w.data, w.mezzo, w.tipo, w.operatore, w.gettoni, eur(w.importo)]),
+        foot:[[{content:'Totale', colSpan:5, styles:{halign:'right'}}, r.gettoni, eur(r.spesa)]], theme:'grid', headStyles:{fillColor:[0, 85, 165], fontSize:8.5}, footStyles:{fillColor:[227, 246, 250], textColor:20, fontSize:9},
+        bodyStyles:{fontSize:8.2, cellPadding:2}, columnStyles:{0:{cellWidth:9}, 5:{halign:'right', cellWidth:18}, 6:{halign:'right', cellWidth:24}}, alternateRowStyles:{fillColor:[245, 247, 250]}, margin:{left:14, right:14}});
+      y = doc.lastAutoTable.finalY + 9;
+    } else { doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(90); doc.text('Nessun lavaggio con tessera nel periodo.', 14, y + 6); y += 14; }
+    if (rr.length) {
+      doc.setFontSize(10.5); doc.setFont('helvetica', 'bold'); doc.setTextColor(0, 85, 165); doc.text('Rettifiche del credito', 14, y);
+      doc.autoTable({startY:y + 3, head:[['Data', 'Tipo', 'Motivo', 'Variazione']], body:rr.map(x => [x.data, `${RETT_L[x.tipo] || x.tipo} (${x.by})`, x.motivo, signEur(x.delta)]), theme:'grid', headStyles:{fillColor:[0, 85, 165], fontSize:8.5}, bodyStyles:{fontSize:8.2, cellPadding:2}, columnStyles:{3:{halign:'right', cellWidth:26}}, margin:{left:14, right:14}});
+      y = doc.lastAutoTable.finalY + 9;
+    }
+    if (y > 255) { doc.addPage(); y = 25; }
+    y += 12; doc.setDrawColor(0); doc.setLineWidth(.3); doc.setTextColor(20); doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+    doc.line(14, y, 95, y); doc.line(115, y, 196, y);
+    doc.text(`Ricarica effettuata da: ${r.operatore} - Firma`, 14, y + 5); doc.text('Visto Economato - Firma', 115, y + 5);
+    const pages = doc.getNumberOfPages();
+    for (let p = 1; p <= pages; p++) { doc.setPage(p); doc.setFontSize(7.5); doc.setTextColor(120); doc.text(`Generato dal gestionale "${SET().titolo}" il ${fmtDT(new Date())} da ${who()} - pag. ${p}/${pages}`, 105, 290, {align:'center'}); }
+    doc.save(ricFileName(r)); logA('Tessera', `PDF report ricarica del ${r.data}`);
+    return true;
+  } catch (e) { toast('Errore PDF: ' + esc(e.message), 'err'); return false; }
+}
+async function emailRicarica(id) {
+  const r = findRicarica(id); if (!r) return; const rg = r.righe || [];
+  const pdf = await pdfRicarica(id);
+  let elenco = rg.length ? rg.slice(0, 25).map(w => `- ${w.data} · ${w.mezzo} · ${w.tipo} · ${w.operatore} · ${gtxt(w.gettoni)} (${eur(w.importo)})`).join('\n') + (rg.length > 25 ? `\n... altri ${rg.length - 25} lavaggi nel PDF allegato` : '') : 'Nessun lavaggio con tessera nel periodo.';
+  if (r.rettifiche) elenco += `\n\nRettifiche del credito nel periodo: ${signEur(r.rettifiche)}`;
+  composeEmail('ricarica', {importo:eur(r.importo), data:r.data, operatore:r.operatore, bonus:r.bonus ? `+ ${eur(r.bonus)} (${r.bonusPerc}%)` : 'nessuno', creditoPrima:eur(r.creditoPrima), credito:eur(r.creditoDopo),
+    periodo:r.dalData || 'primo utilizzo', nLavaggi:r.nLavaggi, gettoni:r.gettoni, spesa:eur(r.spesa), elenco},
+    {title:'Report ricarica tessera → Economato', ref:{tipo:'tessera', id:r.id}, onSent:(d, via) => { r.emailInviata = {data:nowTS(), by:who(), via}; Store.save('tessera'); }});
+  if (pdf) toast(`PDF scaricato (${esc(ricFileName(r))}): ricordati di allegarlo all'email`, 'info', 7000);
+}
+
+/* =================== MOVIMENTI E CREDITO =================== */
+function movimentiList() {
+  return [
+    ...DB.wash.filter(w => w.autolavaggio).map(w => ({ts:washDate(w)?.getTime() || 0, data:w.data, tipo:'Lavaggio', det:`${w.mezzo} · ${w.tipo} · ${w.operatore} · ${gtxt(w.gettoni)}`, imp:-(+w.importo || 0), dopo:w.creditoDopo})),
+    ...DB.tessera.ricariche.map(r => ({ts:r.ts, data:r.data, tipo:'Ricarica', det:`${r.operatore}${r.bonus ? ' · bonus ' + eur(r.bonus) : ''}`, imp:r.accreditato, dopo:r.creditoDopo, rid:r.id})),
+    ...DB.tessera.rettifiche.map(x => ({ts:x.ts, data:x.data, tipo:RETT_L[x.tipo] || x.tipo, det:`${x.motivo} · ${x.by}`, imp:x.delta, dopo:x.a}))
+  ].sort((a, b) => b.ts - a.ts);
+}
+function movimentiTessera() {
+  const mv = movimentiList();
+  openModal({id:'tess-mov', title:`<i class="fas fa-list me-2"></i>Movimenti ${esc(TCFG().nome.toLowerCase())}`, color:'cyan', size:'modal-lg',
+    body:`<div class="d-flex align-items-center gap-2 mb-2 flex-wrap"><div>Credito attuale: <b class="fs-5">${eur(creditoTessera())}</b></div><button class="btn btn-sm btn-outline-success ms-auto" onclick="excelMovimenti()"><i class="fas fa-file-excel me-1"></i>Excel</button></div>
+      ${mv.length ? `<div class="tbl-wrap" style="max-height:60vh"><table class="tbl"><thead><tr><th>Data</th><th>Movimento</th><th>Dettaglio</th><th class="text-end">Importo</th><th class="text-end">Credito dopo</th></tr></thead><tbody>${mv.map(x => `<tr ${x.rid ? `class="clk" onclick="reportRicarica(${x.rid})"` : ''}><td class="nowrap small">${esc(x.data)}</td><td><span class="pill ${x.tipo === 'Ricarica' ? 'pill-green' : x.tipo === 'Lavaggio' ? 'pill-cyan' : 'pill-violet'}">${esc(x.tipo)}</span></td><td class="small">${esc(x.det)}</td><td class="text-end nowrap fw-bold ${x.imp < 0 ? 'text-danger' : 'text-success'}">${signEur(x.imp)}</td><td class="text-end nowrap">${x.dopo !== undefined && x.dopo !== null ? eur(x.dopo) : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty"><i class="fas fa-ticket"></i>Nessun movimento registrato</div>'}`});
+}
+function excelMovimenti() { exportExcel([{name:'Movimenti tessera', head:['Data', 'Movimento', 'Dettaglio', 'Importo €', 'Credito dopo €'], rows:movimentiList().map(x => [x.data, x.tipo, x.det, round2(x.imp), x.dopo ?? ''])}], `Movimenti_tessera_lavaggi_${todayISO()}.xlsx`); }
+async function modificaCreditoTessera() {
+  if (!await Admin.require('Modifica credito tessera')) return;
+  const cr = creditoTessera();
+  const m = openModal({title:'<i class="fas fa-pen me-2"></i>Modifica credito tessera', color:'dark', size:'modal-dialog-centered',
+    body:`<p class="small text-muted mb-2">Serve per impostare il credito iniziale o allinearlo al saldo reale della tessera. La modifica viene registrata con il tuo nome e compare nel prossimo report.</p>
+      <div class="kv mb-3"><div>Credito attuale</div><div class="fw-bold">${eur(cr)}</div></div>
+      <label class="lbl req" for="mc-v">Nuovo credito (€)</label><input type="number" step="0.01" class="form-control form-control-lg mono fw-bold" id="mc-v" value="${cr}">
+      <div class="small mt-1" id="mc-d"></div>
+      <label class="lbl req mt-2" for="mc-m">Motivo</label><input class="form-control" id="mc-m" placeholder="es. Allineamento con il saldo letto all'autolavaggio">`,
+    footer:`<button class="btn btn-light" data-bs-dismiss="modal">Annulla</button><button class="btn btn-dark fw-bold" id="mc-ok">Salva credito</button>`});
+  const dl = () => { const nv = pnum(v('mc-v', m.el)); $('#mc-d', m.el).innerHTML = nv === null ? '' : `Variazione: <b class="${nv - cr < 0 ? 'text-danger' : 'text-success'}">${signEur(nv - cr)}</b>`; };
+  $('#mc-v', m.el).addEventListener('input', dl); dl();
+  $('#mc-ok', m.el).onclick = () => {
+    const nv = pnum(v('mc-v', m.el)), mot = v('mc-m', m.el);
+    if (nv === null) { toast('Inserisci il nuovo credito', 'warn'); return; }
+    if (!mot) { toast('Indica il motivo della modifica', 'warn'); $('#mc-m', m.el).focus(); return; }
+    if (Math.abs(round2(nv) - cr) < 0.005) { m.close(); return; }
+    addRettifica(round2(nv) - cr, 'rettifica', mot);
+    logA('Tessera', `Credito tessera modificato: ${eur(cr)} → ${eur(round2(nv))} (${mot})`);
+    Store.save('tessera'); m.close(); toast('Credito tessera aggiornato', 'ok');
+  };
+}
 
 /* =================== CALENDARIO =================== */
 const CAL = {m:new Date().getMonth(), y:new Date().getFullYear(), f:new Set(['segn', 'app', 'off', 'rit', 'ok', 'nota', 'lavp', 'scad'])};
@@ -2158,7 +2467,7 @@ function buildCalIndex(y, m) {
   });
   Object.entries(DB.flotta).forEach(([vn, arr]) => (arr || []).forEach(r => { if (isWashRelated(r)) return; const iso = isoD(r.dataChiusura); if (inMonth(iso)) add(iso, {k:'ok', c:'ce-ok', h:`OK:${esc(short(vn))}`, go:`openRecord('${jsq(vn)}',${r.id})`, tip:`${r.problema} → ${r.intervento}`}); }));
   DB.notes.forEach(n => { if (inMonth(n.date)) add(n.date, {k:'nota', c:'ce-nota', h:`<i class="fas fa-sticky-note me-1"></i>${esc(n.text)}`, go:`apriGiorno('${n.date}')`, tip:n.text}); });
-  DB.wash.forEach(w => { const iso = isoD(washDate(w)); if (inMonth(iso)) add(iso, {k:'lav', c:'ce-lav', h:`<i class="fas fa-shower"></i> ${esc(short(w.mezzo))}`, go:`App.go('lavaggi')`, tip:`${w.tipo} · ${w.operatore}`}); });
+  DB.wash.forEach(w => { const iso = isoD(washDate(w)); if (inMonth(iso)) add(iso, {k:'lav', c:'ce-lav', h:`<i class="fas fa-shower"></i> ${esc(short(w.mezzo))}`, go:`App.go('lavaggi')`, tip:`${w.tipo} · ${w.operatore}${w.autolavaggio ? ' · ' + gtxt(w.gettoni) : ''}`}); });
   DB.plans.filter(p => p.attivo !== false && vehNames().includes(p.mezzo)).forEach(p => { const s = planStatus(p); const iso = isoD(s.nextDate); if (inMonth(iso)) add(iso, {k:'scad', c:'ce-scad', h:`<i class="fas fa-calendar-check"></i> ${esc(short(p.mezzo))} ${esc(p.nome)}`, go:`dettaglioPiano(${p.id})`, tip:`Scadenza: ${p.nome}`}); });
   if (SET().lavaggioPrimoLunedi) { for (let d = 1; d <= 7; d++) { const dd = new Date(y, m, d); if (dd.getDay() === 1) { add(isoD(dd), {k:'lavp', c:'ce-lavp', h:'<i class="fas fa-shower"></i> LAVAGGIO', go:`App.go('lavaggi')`, tip:'Lavaggio periodico (primo lunedì del mese)'}); break; } } }
   return idx;
@@ -2264,6 +2573,14 @@ function admImpostazioni(b) {
       <div class="col-md-6"><label class="lbl">Programma email preferito</label><select class="form-select" id="st-mail"><option value="mailto" ${s.emailClient === 'mailto' ? 'selected' : ''}>Programma email del PC (Outlook/Mail)</option><option value="gmail" ${s.emailClient === 'gmail' ? 'selected' : ''}>Gmail (evidenziato)</option></select></div>
       <div class="col-12">${[['st-avv', 'avvisiAvvio', 'Mostra la bacheca avvisi all\'apertura'], ['st-suono', 'suono', 'Suono per i ritiri di oggi'], ['st-lunedi', 'lavaggioPrimoLunedi', 'Promemoria lavaggio il primo lunedì del mese'], ['st-json', 'backupJsonSegnalazione', 'Scarica un backup JSON ad ogni nuova segnalazione (come v15)'], ['st-op', 'chiediOperatore', 'Chiedi "chi sta usando l\'app" all\'apertura (tracciabilità)']].map(([id, k, l]) => `<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="${id}" ${s[k] ? 'checked' : ''}><label class="form-check-label" for="${id}">${l}</label></div>`).join('')}</div>
       <div class="col-12"><button class="btn btn-primary fw-bold" id="st-save"><i class="fas fa-save me-1"></i>Salva impostazioni</button></div></div>`)
+    + card('Tessera autolavaggio (gettoni)', 'fa-ticket', `<div class="row g-3">
+      <div class="col-md-6"><label class="lbl">Nome tessera</label><input class="form-control" id="tx-nome" value="${escA(s.tessera.nome)}"></div>
+      <div class="col-md-3 col-6"><label class="lbl">Valore di 1 gettone (€)</label><input type="number" step="0.01" min="0.01" class="form-control" id="tx-val" value="${escA(s.tessera.valoreGettone)}"></div>
+      <div class="col-md-3 col-6"><label class="lbl">Avviso credito basso sotto (€)</label><input type="number" step="0.01" min="0" class="form-control" id="tx-low" value="${escA(s.tessera.creditoBasso)}"></div>
+      <div class="col-md-3 col-6"><label class="lbl">Bonus ricarica (%)</label><input type="number" step="0.1" min="0" class="form-control" id="tx-perc" value="${escA(s.tessera.bonusPerc)}"></div>
+      <div class="col-md-3 col-6"><label class="lbl">Bonus da (€ in su)</label><input type="number" step="0.01" min="0" class="form-control" id="tx-soglia" value="${escA(s.tessera.sogliaBonus)}"></div>
+      <div class="col-md-6 small text-muted d-flex align-items-end">Esempio: con 10% da 20 €, una ricarica di 20 € dà 22 € di credito, una di 50 € ne dà 55. Se il bonus vale solo sopra i 20 € (esclusi), imposta 20,01.</div>
+      <div class="col-12 d-flex gap-2 flex-wrap"><button class="btn btn-primary fw-bold" id="tx-save"><i class="fas fa-save me-1"></i>Salva impostazioni tessera</button><button class="btn btn-outline-dark" onclick="modificaCreditoTessera()"><i class="fas fa-pen me-1"></i>Modifica credito (attuale ${eur(creditoTessera())})</button></div></div>`)
     + card('Cambia password', 'fa-key', `<div class="row g-2"><div class="col-md-4"><input type="password" class="form-control" id="pw-old" placeholder="Password attuale"></div><div class="col-md-4"><input type="password" class="form-control" id="pw-new" placeholder="Nuova password"></div><div class="col-md-4"><input type="password" class="form-control" id="pw-new2" placeholder="Ripeti nuova"></div><div class="col-12"><button class="btn btn-outline-danger fw-bold" id="pw-save">Cambia password</button></div></div>`);
   $('#st-save').onclick = () => {
     const old = clone(s);
@@ -2272,6 +2589,15 @@ function admImpostazioni(b) {
     const ch = Object.keys(s).filter(k => k !== 'passwordHash' && String(s[k]) !== String(old[k])).map(k => `${k}: ${old[k]} → ${s[k]}`);
     if (ch.length) logA('Admin', 'Impostazioni modificate: ' + ch.join('; '));
     Store.save('config'); toast('Impostazioni salvate', 'ok');
+  };
+  $('#tx-save').onclick = () => {
+    const t = s.tessera, old = clone(t);
+    const val = pnum(v('tx-val')), low = pnum(v('tx-low')), perc = pnum(v('tx-perc')), sog = pnum(v('tx-soglia'));
+    if (!val || val <= 0) { toast('Il valore del gettone deve essere maggiore di zero', 'warn'); return; }
+    Object.assign(t, {nome:v('tx-nome') || 'Tessera autolavaggio', valoreGettone:val, creditoBasso:low ?? 0, bonusPerc:perc ?? 0, sogliaBonus:sog ?? 0});
+    const ch = Object.keys(t).filter(k => String(t[k]) !== String(old[k])).map(k => `${k}: ${old[k]} → ${t[k]}`);
+    if (ch.length) logA('Admin', 'Impostazioni tessera autolavaggio: ' + ch.join('; '));
+    Store.save('config'); toast('Impostazioni tessera salvate', 'ok');
   };
   $('#pw-save').onclick = () => {
     if (!Admin.check(v('pw-old'))) { toast('Password attuale errata', 'err'); return; }
@@ -2401,7 +2727,7 @@ function restoreTrash(id) {
   switch (t.tipo) {
     case 'intervento storico': (DB.flotta[t.mezzo] = DB.flotta[t.mezzo] || []).push(d); docs.push('flotta'); break;
     case 'segnalazione': DB.tickets.push(d); docs.push('tickets'); break;
-    case 'lavaggio': DB.wash.push(d); docs.push('wash'); break;
+    case 'lavaggio': DB.wash.push(d); docs.push('wash'); if (d.autolavaggio) { addRettifica(-(+d.importo || 0), 'ripristino', `Lavaggio ripristinato dal cestino: ${d.mezzo} del ${d.data} (${gtxt(d.gettoni)})`, !d.ricaricaId); docs.push('tessera'); } break;
     case 'nota calendario': DB.notes.push(d); docs.push('notes'); break;
     case 'piano manutenzione': DB.plans.push(d); docs.push('plans'); break;
     case 'officina': CFG().officine.push(d); docs.push('config'); break;
@@ -2430,7 +2756,7 @@ function backupAction(data, label) {
     footer:`<button class="btn btn-outline-primary me-auto" id="bk-dl"><i class="fas fa-download me-1"></i>Scarica</button><button class="btn btn-outline-success" id="bk-merge">Unisci</button><button class="btn btn-danger" id="bk-over">Ripristina</button>`});
   $('#bk-dl', m.el).onclick = () => downloadBlob(JSON.stringify(data, null, 1), `backup_118_${label.replace(/\W+/g, '_')}.json`, 'application/json');
   $('#bk-merge', m.el).onclick = () => { m.close(); applyImport({flottaDB:data.flotta, activeTickets:data.tickets, calendarNotes:data.notes, washDB:data.wash, plans:data.plans, kmlog:data.kmlog}, true, label); };
-  $('#bk-over', m.el).onclick = () => { m.close(); applyImport({flottaDB:data.flotta, activeTickets:data.tickets, calendarNotes:data.notes, washDB:data.wash, plans:data.plans, kmlog:data.kmlog}, false, label); };
+  $('#bk-over', m.el).onclick = () => { m.close(); applyImport({flottaDB:data.flotta, activeTickets:data.tickets, calendarNotes:data.notes, washDB:data.wash, plans:data.plans, kmlog:data.kmlog, tessera:data.tessera}, false, label); };
 }
 function esportaJSON(auto = false) {
   downloadBlob(JSON.stringify(Backup.legacyExport(), null, 2), `archivio_118_${todayISO()}.json`, 'application/json');
@@ -2441,7 +2767,8 @@ function esportaExcelCompleto() {
   exportExcel([
     {name:'Storico', head:['Data', 'Veicolo', 'Tipo', 'Categoria', 'Km', 'Problema', 'Operatore', 'Officina', 'Ingresso', 'Portato da', 'Chiusura', 'Ritirato da', 'Intervento', 'Costo'], rows:recs.map(r => [fmtD(r._d), r._m, recTipo(r), r.categoria || '', r.km || '', r.problema || '', r.operatoreSegnalazione || '', r.officina || '', r.dataIngresso || '', r.operatoreConsegna || '', r.dataChiusura || '', r.operatoreRitiro || '', r.intervento || '', r.costo ?? ''])},
     {name:'Segnalazioni aperte', head:['Aperta', 'Veicolo', 'Stato', 'Problema', 'Operatore', 'Officina'], rows:DB.tickets.map(t => [t.dataSegnalazione, t.mezzo, t.stato, t.problema, t.operatoreSegnalazione, t.officina || t.officinaAppuntamento || ''])},
-    {name:'Lavaggi', head:['Data', 'Veicolo', 'Tipo', 'Operatore', 'Note'], rows:DB.wash.map(w => [w.data, w.mezzo, w.tipo, w.operatore, w.note])},
+    {name:'Lavaggi', head:['Data', 'Veicolo', 'Tipo', 'Operatore', 'Note', 'Gettoni', 'Importo €'], rows:DB.wash.map(w => [w.data, w.mezzo, w.tipo, w.operatore, w.note, w.autolavaggio ? +w.gettoni : '', w.autolavaggio ? +w.importo : ''])},
+    {name:'Tessera lavaggi', head:['Data', 'Movimento', 'Dettaglio', 'Importo €', 'Credito dopo €'], rows:movimentiList().map(x => [x.data, x.tipo, x.det, round2(x.imp), x.dopo ?? ''])},
     {name:'Note', head:['Data', 'Testo', 'Autore'], rows:DB.notes.map(n => [fmtD(n.date), n.text, n.by || ''])},
     {name:'Km', head:['Data', 'Veicolo', 'Km', 'Fonte', 'Operatore'], rows:DB.kmlog.map(k => [k.data, k.mezzo, k.km, k.fonte, k.by])},
     {name:'Registro attività', head:['Data/ora', 'Operatore', 'Azione', 'Dettagli'], rows:DB.log.map(l => [fmtDT(l.ts), l.by, l.a, l.d])}
@@ -2462,11 +2789,11 @@ async function applyImport(d, merge, label) {
     [['tickets', d.activeTickets], ['notes', d.calendarNotes], ['wash', d.washDB], ['plans', d.plans], ['kmlog', d.kmlog]].forEach(([k, arr]) => (arr || []).forEach(x => { if (!DB[k].some(y => y.id === x.id) && !(k === 'tickets' && Object.values(DB.flotta).flat().some(y => y.id === x.id))) { DB[k].push(x); added++; } }));
   } else {
     DB.flotta = d.flottaDB; DB.tickets = d.activeTickets; DB.notes = d.calendarNotes || []; DB.wash = d.washDB || [];
-    if (d.plans) DB.plans = d.plans; if (d.kmlog) DB.kmlog = d.kmlog;
+    if (d.plans) DB.plans = d.plans; if (d.kmlog) DB.kmlog = d.kmlog; if (d.tessera) DB.tessera = d.tessera;
   }
   Store.normalize();
   logA('Backup', `${merge ? 'Unione' : 'Ripristino completo'} da ${label}${merge ? ` (${added} elementi aggiunti)` : ''}`);
-  Store.save('flotta', 'tickets', 'notes', 'wash', 'plans', 'kmlog');
+  Store.save('flotta', 'tickets', 'notes', 'wash', 'plans', 'kmlog', 'tessera');
   toast(merge ? `${added} elementi aggiunti` : 'Dati ripristinati', 'ok');
 }
 
@@ -2561,7 +2888,8 @@ function renderDashboard() {
         <div class="card-x"><div class="hd"><span class="ic ic-green"><i class="fas fa-list-check"></i></span>Da fare<span class="right"><button class="btn btn-sm btn-link p-0" onclick="App.go('manutenzioni')">tutto</button></span></div>
           <div class="bd p0">${due.slice(0, 5).map(({p, s}) => `<div class="ag-i" onclick="dettaglioPiano(${p.id})"><span class="pstat ${s.stato} ag-st">${PSTAT_L[s.stato]}</span><div class="min-w-0"><div class="ag-x"><b>${esc(p.mezzo)}</b> · ${esc(p.nome)}</div><div class="small text-muted">${esc(pstatText(s))}</div></div></div>`).join('')}
             ${dirty.length ? `<div class="ag-i" onclick="App.go('lavaggi')"><span class="pstat due ag-st">Lavaggio</span><div class="min-w-0"><div class="ag-x">${dirty.map(vh => `<b>${esc(vh.nome)}</b>`).join(', ')}</div><div class="small text-muted">oltre ${soglia} giorni dall'ultimo lavaggio</div></div></div>` : ''}
-            ${!due.length && !dirty.length ? '<div class="empty py-4"><i class="fas fa-check"></i>Tutto in regola</div>' : ''}${due.length > 5 ? `<div class="p-2 text-center small"><a href="#" onclick="App.go('manutenzioni');return false">altre ${due.length - 5}…</a></div>` : ''}</div></div>
+            ${creditoBasso() ? `<div class="ag-i" onclick="App.go('lavaggi')"><span class="pstat over ag-st">Tessera</span><div class="min-w-0"><div class="ag-x"><b>${esc(TCFG().nome)}</b>: credito ${eur(creditoTessera())}</div><div class="small text-muted">da ricaricare</div></div></div>` : ''}
+            ${!due.length && !dirty.length && !creditoBasso() ? '<div class="empty py-4"><i class="fas fa-check"></i>Tutto in regola</div>' : ''}${due.length > 5 ? `<div class="p-2 text-center small"><a href="#" onclick="App.go('manutenzioni');return false">altre ${due.length - 5}…</a></div>` : ''}</div></div>
       </div>
     </div>`;
 }
@@ -2675,7 +3003,7 @@ function renderGuida() {
     <h4><i class="fas fa-history me-2"></i>4. Storico</h4><p>Filtri per veicolo, tipo, categoria, officina, anno e testo; report stampabile, PDF ed Excel; statistiche. Clicca un intervento per vedere tutti i passi, il diario e lo <b>storico delle modifiche</b> (chi ha cambiato cosa).</p>
     <h4><i class="fas fa-lock me-2"></i>5. Password e Admin</h4><div class="alert alert-warning"><b>Password:</b> <code>ambulanza</code> (modificabile in Admin → Impostazioni). Serve per l'area Admin, per modificare/eliminare lo storico e i lavaggi.</div><p>Nell'<b>area Admin</b> gestisci veicoli, operatori, officine, categorie, gruppi email, modelli email (oggetto e testo con campi automatici), piani di manutenzione, segnalazioni, cestino, registro attività, backup.</p>
     <h4><i class="fas fa-trash-restore me-2"></i>6. Nessun dato si perde</h4><p>Ogni eliminazione va nel <b>cestino</b> (Admin) e si può ripristinare. Ogni giorno viene fatta una copia di sicurezza automatica nel cloud e nel browser.</p>
-    <h4><i class="fas fa-shower me-2"></i>7. Lavaggi</h4><p>Pulsante <b>Lavaggio</b>. Icona rossa sulla card del mezzo = non lavato da più di ${SET().sogliaLavaggio} giorni.</p></div></div>`;
+    <h4><i class="fas fa-shower me-2"></i>7. Lavaggi e tessera autolavaggio</h4><p>Pulsante <b>Lavaggio</b>. Icona rossa sulla card del mezzo = non lavato da più di ${SET().sogliaLavaggio} giorni.</p><p>Se il mezzo è stato lavato all'<b>autolavaggio</b>, l'app chiede quanti <b>gettoni</b> sono stati usati (1 gettone = ${eur(valGettone())}) e li scala dal credito della tessera. Nella pagina <b>Lavaggi</b> trovi la tessera virtuale con il credito attuale e i movimenti.</p><p><b>Ricarica tessera</b>: indica chi ha caricato e l'importo; il bonus dell'autolavaggio (${esc(bonusTxt())}) viene calcolato in automatico. Subito dopo si apre il <b>report</b> con tutti i lavaggi fatti dall'ultima ricarica: lo puoi scaricare in PDF, stampare o inviare all'Economato (il PDF viene scaricato e l'email preparata, va solo allegato). I report delle ricariche precedenti restano consultabili nella tabella Ricariche.</p><p>Il credito si può correggere solo con la password admin (matita sulla tessera); ogni correzione viene registrata e compare nel report successivo. Valore del gettone, bonus e soglia di credito basso si impostano in Admin → Impostazioni.</p></div></div>`;
 }
 
 /* =================== DATI STORICI INIZIALI (solo se il database è vuoto) =================== */
