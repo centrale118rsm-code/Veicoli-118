@@ -494,7 +494,6 @@ a{color:var(--blue)}
     <div><h1 id="hdr-title">Piano Manutenzione Veicoli</h1><small id="hdr-sub">118 SAN MARINO SOCCORSO</small></div></div>
   <div class="hdr-right">
     <div class="hdr-search"><input id="hdr-search" type="search" placeholder="Cerca nello storico…" autocomplete="off"><i class="fas fa-search"></i></div>
-    <button class="hdr-chip btn text-white" id="hdr-op" onclick="pickOperator()" title="Operatore attivo (tracciabilità)"></button>
     <span class="hdr-chip" id="hdr-cloud"></span>
     <span class="hdr-chip clock" id="hdr-clock"></span>
     <button class="btn-admin" id="hdr-admin" onclick="App.go('admin')"></button>
@@ -670,7 +669,7 @@ function defaultConfig() {
       sogliaLavaggio:30, sogliaPreventivo:2600, backupJsonSegnalazione:true,
       suono:true, avvisiAvvio:true, lavaggioPrimoLunedi:true, emailClient:'mailto',
       tessera:{nome:'Tessera autolavaggio', valoreGettone:1, sogliaBonus:20, bonusPerc:10, creditoBasso:15},
-      revisioneModulo:'23/09/25', sessioneAdminMin:30, chiediOperatore:true,
+      revisioneModulo:'23/09/25', sessioneAdminMin:30, chiediOperatore:false,
       passwordHash: pwHash('ambulanza')
     },
     pianiGenerati: false,
@@ -768,32 +767,21 @@ async function syncAutistiTurni(manual = false) {
   } catch (e) { if (manual) toast('Impossibile leggere i turni: ' + e.message, 'err'); console.warn('Turni', e); }
 }
 
-/* ---------- operatore attivo (tracciabilità) ---------- */
-function currentOp() { try { return localStorage.getItem(LS_PREFIX + 'operatore_attivo') || ''; } catch (e) { return ''; } }
-function setCurrentOp(n) { try { localStorage.setItem(LS_PREFIX + 'operatore_attivo', n || ''); } catch (e) {} App.renderHeader(); }
+/* ---------- operatore dell'operazione (tracciabilità) ----------
+   Nessun accesso all'apertura: ogni modulo chiede chi esegue l'operazione.
+   Il nome indicato nel modulo aperto viene usato per il registro attività. */
+let _opCtx = '', _opCtxTs = 0;
+function currentOp() { return ''; }
+function setCurrentOp(n) { _opCtx = String(n || '').trim(); _opCtxTs = Date.now(); }
 function device() {
   let id; try { id = localStorage.getItem('device_id_118'); if (!id) { id = 'D' + Math.random().toString(36).slice(2, 7).toUpperCase(); localStorage.setItem('device_id_118', id); } } catch (e) { id = 'D?'; }
   const ua = navigator.userAgent; const os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'Mac' : 'Altro';
   return `${os}·${id}`;
 }
-function who() { return currentOp() || 'Non identificato'; }
-function ensureOp() {
-  return new Promise(res => { if (currentOp() || !SET().chiediOperatore) return res(currentOp()); pickOperator(res); });
-}
-function pickOperator(cb0) {
-  let fired = false; const cb = cb0 ? n => { if (!fired) { fired = true; cb0(n); } } : null;
-  const {base, rec} = opChoices();
-  const m = openModal({title:'<i class="fas fa-user-check me-2"></i>Chi sta usando l\'app?', color:'blue', size:'',
-    body:`<p class="small text-muted mb-2">Il tuo nome verrà registrato su ogni operazione (registro attività). Puoi cambiarlo quando vuoi dall'intestazione.</p>
-      <div class="d-flex flex-wrap gap-2 mb-3">${base.concat(rec).map(n => `<button class="btn btn-outline-primary fw-bold" data-op="${escA(n)}">${esc(n)}</button>`).join('')}</div>
-      <label class="lbl">Altro nome</label><div class="input-group"><input class="form-control" id="op-altro" placeholder="Nome e cognome"><button class="btn btn-primary" id="op-ok">OK</button></div>`,
-    footer:`<button class="btn btn-light" data-bs-dismiss="modal">Più tardi</button>`});
-  const done = n => { n = String(n || '').trim(); if (!n) return; const prev = currentOp(); setCurrentOp(n); if (prev !== n) logA('Accesso', `Operatore attivo: ${n}${prev ? ' (prima: ' + prev + ')' : ''}`); m.close(); cb && cb(n); };
-  m.el.addEventListener('click', e => { const b = e.target.closest('[data-op]'); if (b) done(b.dataset.op); });
-  $('#op-ok', m.el).onclick = () => done($('#op-altro', m.el).value);
-  $('#op-altro', m.el).onkeydown = e => { if (e.key === 'Enter') done(e.target.value); };
-  m.el.addEventListener('hidden.bs.modal', () => cb && cb(currentOp()), {once:true});
-}
+function who() { if (_opCtx && Date.now() - _opCtxTs > 10 * 60000) _opCtx = ''; return _opCtx || (Admin.isOn() ? 'Admin' : 'Non identificato'); }
+document.addEventListener('input', e => { const i = e.target; if (i && i.dataset && i.dataset.opField !== undefined) setCurrentOp(i.value); }, true);
+document.addEventListener('shown.bs.modal', e => { const i = e.target.querySelector('[data-op-field]'); if (i) setCurrentOp(i.value); });
+try { localStorage.removeItem(LS_PREFIX + 'operatore_attivo'); } catch (e) {}
 
 /* ---------- registro attività ---------- */
 function logA(azione, dettagli, ref) {
@@ -978,6 +966,7 @@ const Admin = {
   },
   logout() { try { sessionStorage.removeItem('admin118_until'); } catch (e) {} logA('Admin', 'Uscita dall\'area amministrazione'); App.renderHeader(); App.refresh(); },
   require(reason = 'Operazione protetta') {
+    setCurrentOp('');   // operazione protetta: viene registrata come Admin
     return new Promise(res => {
       if (this.isOn()) { this.touch(); return res(true); }
       let ok = false;
@@ -1006,7 +995,7 @@ document.addEventListener('click', e => {
   $$(`[data-qp="${b.dataset.qp}"]`).forEach(x => x.classList.toggle('on', x === b));
 });
 function fieldOp(id, label, val = '', req = false) {
-  return `<label class="lbl ${req ? 'req' : ''}" for="${id}">${label}</label><input type="text" class="form-control" id="${id}" value="${escA(val)}" placeholder="Nome operatore" autocomplete="off">${quickPick('op', id)}`;
+  return `<label class="lbl ${req ? 'req' : ''}" for="${id}">${label}</label><input type="text" class="form-control" id="${id}" value="${escA(val)}" placeholder="Chi esegue l'operazione?" autocomplete="off" data-op-field>${quickPick('op', id)}`;
 }
 function fieldOff(id, label, val = '', req = false) {
   return `<label class="lbl ${req ? 'req' : ''}" for="${id}">${label}</label><input type="text" class="form-control" id="${id}" value="${escA(val)}" placeholder="Officina" autocomplete="off">${quickPick('off', id)}`;
@@ -2217,28 +2206,23 @@ function tesseraHTML() {
     <div class="col-lg-7"><div class="card-x mb-0 h-100"><div class="hd"><span class="ic ic-cyan"><i class="fas fa-ticket"></i></span>Utilizzo dall'ultima ricarica<span class="right small text-muted fw-normal">${lr ? 'dal ' + esc(lr.data) : 'nessuna ricarica ancora'}</span></div>
       <div class="bd"><div class="minis mb-2"><div class="mini"><div class="v">${pw.length}</div><div class="t">Lavaggi con tessera</div></div><div class="mini"><div class="v">${gett}</div><div class="t">Gettoni usati</div></div><div class="mini"><div class="v">${eur(spesi)}</div><div class="t">Spesi</div></div>${pr.length ? `<div class="mini"><div class="v">${signEur(nr)}</div><div class="t">Rettifiche</div></div>` : ''}</div>
       <div class="small text-muted">Bonus autolavaggio: ${esc(bonusTxt())}. Alla prossima ricarica questi movimenti entrano nel report per l'Economato.</div>
-      ${ric.length ? `<div class="sec-title">Ricariche (${ric.length})</div><div class="tbl-wrap" style="max-height:230px"><table class="tbl"><thead><tr><th>Data</th><th>Da</th><th>Importo</th><th>Bonus</th><th>Credito dopo</th><th>Email</th><th></th></tr></thead><tbody>${ric.map(r => `<tr><td class="nowrap">${esc(r.data)}</td><td>${esc(r.operatore)}</td><td class="fw-bold nowrap">${eur(r.importo)}</td><td class="nowrap">${r.bonus ? '+' + eur(r.bonus) : '–'}</td><td class="nowrap">${eur(r.creditoDopo)}</td><td>${r.emailInviata ? '<span class="pill pill-green">inviata</span>' : '<span class="pill pill-gray">da inviare</span>'}</td><td class="text-end"><button class="btn btn-sm btn-outline-primary" onclick="reportRicarica(${r.id})"><i class="fas fa-file-alt me-1"></i>Report</button></td></tr>`).join('')}</tbody></table></div>` : ''}
+      ${ric.length ? `<div class="sec-title">Ricariche (${ric.length})</div><div class="tbl-wrap" style="max-height:230px"><table class="tbl"><thead><tr><th>Data</th><th>Da</th><th>Importo</th><th>Bonus</th><th>Credito dopo</th><th>Email</th><th></th></tr></thead><tbody>${ric.map(r => `<tr><td class="nowrap">${esc(r.data)}</td><td>${esc(r.operatore)}</td><td class="fw-bold nowrap">${eur(r.importo)}</td><td class="nowrap">${r.bonus ? '+' + eur(r.bonus) : '–'}</td><td class="nowrap">${eur(r.creditoDopo)}</td><td>${r.emailInviata ? '<span class="pill pill-green">inviata</span>' : '<span class="pill pill-gray">da inviare</span>'}</td><td class="text-end nowrap"><button class="btn btn-sm btn-outline-primary" onclick="reportRicarica(${r.id})"><i class="fas fa-file-alt me-1"></i>Report</button> <button class="btn btn-sm btn-outline-danger border-0" onclick="eliminaRicarica(${r.id})" title="Elimina ricarica (admin)"><i class="fas fa-trash"></i></button></td></tr>`).join('')}</tbody></table></div>` : ''}
     </div></div></div></div>`;
 }
 function renderLavaggi() {
   const el = $('#view-lavaggi'); const soglia = SET().sogliaLavaggio;
   const years = [...new Set(DB.wash.map(w => washDate(w)?.getFullYear()).filter(Boolean))].sort((a, b) => b - a);
   const f = filteredWash(); const tipi = CFG().tipiLavaggio || [];
-  const fg = f.reduce((s, w) => s + (w.autolavaggio ? +w.gettoni || 0 : 0), 0);
   el.innerHTML = `
     <div class="view-title"><h2><i class="fas fa-shower text-info me-2"></i>Lavaggi</h2><span class="sub">Avviso se un mezzo non viene lavato da più di ${soglia} giorni</span>
-      <div class="actions"><button class="btn btn-sm btn-outline-info fw-bold" onclick="ricaricaTessera()"><i class="fas fa-ticket me-1"></i>Ricarica tessera</button><button class="btn btn-sm btn-info text-white fw-bold" onclick="modalLavaggio()"><i class="fas fa-plus me-1"></i>Registra lavaggio</button></div></div>
+      <div class="actions"><button class="btn btn-sm btn-info text-white fw-bold" onclick="modalLavaggio()"><i class="fas fa-plus me-1"></i>Registra lavaggio</button></div></div>
     ${tesseraHTML()}
-    <div class="fleet">${vehicles().map(vh => { const a = washAge(vh.nome); const w = lastWash(vh.nome);
-      return `<div class="vcard ${vehClass(vh.nome)}" onclick="modalLavaggio('${jsq(vh.nome)}')"><div class="top"><div class="vic"><i class="fas fa-shower"></i></div><div><div class="nm">${esc(vh.nome)}</div><div class="ty">${w ? esc(w.tipo) + ' · ' + esc(w.operatore) : 'mai registrato'}</div></div></div>
-        <div class="vmeta"><span class="${a === null || a > soglia ? 'warn' : a > soglia * .75 ? 'amb' : 'ok'}"><i class="fas ${a === null || a > soglia ? 'fa-exclamation-triangle' : 'fa-check'}"></i>${a === null ? 'Mai lavato' : a === 0 ? 'Lavato oggi' : `Lavato ${a} gg fa`}</span><span><i class="far fa-calendar"></i>${w ? esc(w.data) : '–'}</span></div></div>`; }).join('')}</div>
     <div class="card-x"><div class="fbar">
       <div class="f"><span class="lbl">Veicolo</span><select class="form-select" id="lvf-v"><option value="">Tutti</option>${vehNames(true).map(n => `<option ${LVF.veicolo === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
       <div class="f"><span class="lbl">Tipo</span><select class="form-select" id="lvf-t"><option value="">Tutti</option>${tipi.map(n => `<option ${LVF.tipo === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
       <div class="f"><span class="lbl">Mese</span><select class="form-select" id="lvf-m"><option value="">Tutti</option>${MONTHS.map((n, i) => `<option value="${i + 1}" ${+LVF.mese === i + 1 ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       <div class="f"><span class="lbl">Anno</span><select class="form-select" id="lvf-a"><option value="">Tutti</option>${years.map(n => `<option ${+LVF.anno === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-      <div class="f ms-auto" style="min-width:auto"><span class="lbl">&nbsp;</span><div class="d-flex gap-1"><button class="btn btn-sm btn-light border" onclick="Object.assign(LVF,{veicolo:'',mese:'',anno:'',tipo:''});renderLavaggi()"><i class="fas fa-undo"></i></button><button class="btn btn-sm btn-outline-primary" onclick="stampaLavaggi()"><i class="fas fa-print me-1"></i>Stampa</button><button class="btn btn-sm btn-outline-danger" onclick="pdfLavaggi()"><i class="fas fa-file-pdf me-1"></i>PDF</button><button class="btn btn-sm btn-outline-success" onclick="excelLavaggi()"><i class="fas fa-file-excel me-1"></i>Excel</button></div></div></div>
-      <div class="p-3 border-bottom"><div class="minis"><div class="mini"><div class="v">${f.length}</div><div class="t">Totali</div></div><div class="mini"><div class="v">${fg}</div><div class="t">Gettoni (${eur(gettoniEur(fg))})</div></div>${tipi.map(t => `<div class="mini"><div class="v">${f.filter(w => w.tipo === t).length}</div><div class="t">${esc(t)}</div></div>`).join('')}${vehNames(true).map(n => `<div class="mini"><div class="v">${f.filter(w => w.mezzo === n).length}</div><div class="t">${esc(n)}</div></div>`).join('')}</div></div>
+      <div class="f ms-auto" style="min-width:auto"><span class="lbl">&nbsp;</span><div class="d-flex gap-1"><button class="btn btn-sm btn-light border" onclick="Object.assign(LVF,{veicolo:'',mese:'',anno:'',tipo:''});renderLavaggi()"><i class="fas fa-undo"></i></button><button class="btn btn-sm btn-outline-primary" onclick="stampaLavaggi()"><i class="fas fa-print me-1"></i>Stampa</button><button class="btn btn-sm btn-outline-danger" onclick="pdfLavaggi()"><i class="fas fa-file-pdf me-1"></i>PDF</button></div></div></div>
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Data</th><th>Veicolo</th><th>Tipo</th><th>Tessera</th><th>Operatore</th><th>Note</th><th></th></tr></thead><tbody>
       ${f.map((w, i) => `<tr><td class="text-muted small">${f.length - i}</td><td class="fw-bold nowrap">${esc(w.data)}</td><td class="fw-bold text-primary nowrap">${esc(w.mezzo)}</td><td><span class="pill ${({Esterno:'pill-blue', Interno:'pill-amber', Completo:'pill-green', Sanificazione:'pill-red'})[w.tipo] || 'pill-cyan'}">${esc(w.tipo)}</span></td><td class="nowrap">${w.autolavaggio ? `<span class="pill pill-cyan"><i class="fas fa-ticket"></i>${gtxt(w.gettoni)}</span><div class="small text-muted">${eur(w.importo)}</div>` : '<span class="text-muted small">–</span>'}</td><td>${esc(w.operatore)}${w.creatoDa && w.creatoDa !== w.operatore ? `<div class="small text-muted">ins. ${esc(w.creatoDa)}</div>` : ''}</td><td class="small text-muted"><em>${esc(w.note)}</em></td><td class="text-end"><button class="btn btn-sm btn-outline-danger border-0" onclick="eliminaLavaggio(${w.id})" title="Elimina"><i class="fas fa-trash"></i></button></td></tr>`).join('') || '<tr><td colspan="8"><div class="empty"><i class="fas fa-shower"></i>Nessun lavaggio trovato</div></td></tr>'}
       </tbody></table></div></div>`;
@@ -2270,7 +2254,6 @@ async function pdfLavaggi() {
     doc.save(`Lavaggi_118_${lavDesc().replace(/[^a-zA-Z0-9]/g, '_')}_${todayISO()}.pdf`);
   } catch (e) { toast('Errore PDF: ' + esc(e.message), 'err'); }
 }
-function excelLavaggi() { exportExcel([{name:'Lavaggi', head:['Data', 'Veicolo', 'Tipo', 'Autolavaggio', 'Gettoni', 'Importo €', 'Operatore', 'Note', 'Inserito da'], rows:filteredWash().map(w => [w.data, w.mezzo, w.tipo, w.autolavaggio ? 'Sì' : 'No', w.autolavaggio ? +w.gettoni : '', w.autolavaggio ? +w.importo : '', w.operatore, w.note, w.creatoDa || ''])}], `Lavaggi_118_${todayISO()}.xlsx`); }
 
 /* =================== RICARICA TESSERA + REPORT =================== */
 function ricaricaTessera() {
@@ -2351,7 +2334,7 @@ function reportRicarica(id) {
   const r = findRicarica(id); if (!r) return;
   openModal({id:'ric-report', title:`<i class="fas fa-file-invoice me-2"></i>Report ricarica tessera · ${esc(fmtD(r.ts))}`, color:'cyan', size:'modal-lg',
     body:`${r.emailInviata ? `<div class="alert alert-success py-2 small"><i class="fas fa-check me-1"></i>Email all'Economato preparata il ${esc(r.emailInviata.data)} da ${esc(r.emailInviata.by)}.</div>` : '<div class="alert alert-light border py-2 small"><i class="fas fa-envelope me-1"></i>Scarica il PDF e invia il report all\'Economato con il pulsante verde: il PDF viene scaricato e l\'email preparata, ti basta allegarlo.</div>'}${ricReportBody(r)}`,
-    footer:`<button class="btn btn-outline-primary" onclick="stampaRicarica(${r.id})"><i class="fas fa-print me-1"></i>Stampa</button><button class="btn btn-outline-danger" onclick="pdfRicarica(${r.id})"><i class="fas fa-file-pdf me-1"></i>Scarica PDF</button><button class="btn btn-success fw-bold" onclick="emailRicarica(${r.id})"><i class="fas fa-envelope me-1"></i>Email Economato</button>`});
+    footer:`<button class="btn btn-outline-danger border-0 me-auto" onclick="eliminaRicarica(${r.id})" title="Elimina ricarica (admin)"><i class="fas fa-trash me-1"></i>Elimina</button><button class="btn btn-outline-primary" onclick="stampaRicarica(${r.id})"><i class="fas fa-print me-1"></i>Stampa</button><button class="btn btn-outline-danger" onclick="pdfRicarica(${r.id})"><i class="fas fa-file-pdf me-1"></i>Scarica PDF</button><button class="btn btn-success fw-bold" onclick="emailRicarica(${r.id})"><i class="fas fa-envelope me-1"></i>Email Economato</button>`});
 }
 function ricFileName(r) { return `Ricarica_tessera_lavaggi_${isoD(r.ts)}.pdf`; }
 function stampaRicarica(id) {
@@ -2409,6 +2392,29 @@ async function emailRicarica(id) {
   if (pdf) toast(`PDF scaricato (${esc(ricFileName(r))}): ricordati di allegarlo all'email`, 'info', 7000);
 }
 
+async function eliminaRicarica(id) {
+  const r = findRicarica(id); if (!r) return;
+  const newer = DB.tessera.ricariche.filter(x => x.id !== r.id && ((x.ts - r.ts) || (x.id - r.id)) > 0);
+  if (newer.length) { toast(`Si può eliminare solo l'ultima ricarica: elimina prima quella del ${esc(ricaricheOrd()[0].data)}`, 'warn', 6000); return; }
+  if (!await Admin.require('Eliminazione ricarica tessera')) return;
+  const after = round2(creditoTessera() - r.accreditato);
+  if (!await confirmDlg(`Eliminare la ricarica di ${eur(r.importo)}${r.bonus ? ' (+ bonus ' + eur(r.bonus) + ')' : ''} del ${esc(r.data)} fatta da ${esc(r.operatore)}?\n\nIl credito della tessera passa da ${eur(creditoTessera())} a ${eur(after)}.\nI ${r.nLavaggi} lavaggi del suo report torneranno tra quelli da rendicontare alla prossima ricarica.\nLa ricarica resterà nel cestino e potrà essere ripristinata.`, {danger:true, ok:'Elimina ricarica'})) return;
+  DB.wash.forEach(w => { if (w.ricaricaId === r.id) delete w.ricaricaId; });
+  DB.tessera.rettifiche.forEach(x => { if (x.ricaricaId === r.id) delete x.ricaricaId; });
+  DB.tessera.ricariche = DB.tessera.ricariche.filter(x => x.id !== r.id);
+  DB.tessera.credito = after;
+  toTrash('ricarica tessera', r);
+  logA('Eliminazione', `Ricarica tessera del ${r.data} (${eur(r.importo)}, ${r.operatore}) eliminata · credito ${eur(round2(after + r.accreditato))} → ${eur(after)}`);
+  $$('.modal.show').forEach(x => { if (x.id === 'ric-report') bootstrap.Modal.getInstance(x)?.hide(); });
+  Store.save('tessera', 'wash'); toast('Ricarica eliminata', 'ok');
+}
+function ripristinaRicarica(r) {
+  const ws = new Set((r.righe || []).map(x => x.id)), rs = new Set((r.righeRett || []).map(x => x.id));
+  DB.wash.forEach(w => { if (ws.has(w.id) && !w.ricaricaId) w.ricaricaId = r.id; });
+  DB.tessera.rettifiche.forEach(x => { if (rs.has(x.id) && !x.ricaricaId) x.ricaricaId = r.id; });
+  DB.tessera.ricariche.push(r); DB.tessera.credito = round2(creditoTessera() + r.accreditato);
+}
+
 /* =================== MOVIMENTI E CREDITO =================== */
 function movimentiList() {
   return [
@@ -2420,10 +2426,9 @@ function movimentiList() {
 function movimentiTessera() {
   const mv = movimentiList();
   openModal({id:'tess-mov', title:`<i class="fas fa-list me-2"></i>Movimenti ${esc(TCFG().nome.toLowerCase())}`, color:'cyan', size:'modal-lg',
-    body:`<div class="d-flex align-items-center gap-2 mb-2 flex-wrap"><div>Credito attuale: <b class="fs-5">${eur(creditoTessera())}</b></div><button class="btn btn-sm btn-outline-success ms-auto" onclick="excelMovimenti()"><i class="fas fa-file-excel me-1"></i>Excel</button></div>
+    body:`<div class="d-flex align-items-center gap-2 mb-2 flex-wrap"><div>Credito attuale: <b class="fs-5">${eur(creditoTessera())}</b></div></div>
       ${mv.length ? `<div class="tbl-wrap" style="max-height:60vh"><table class="tbl"><thead><tr><th>Data</th><th>Movimento</th><th>Dettaglio</th><th class="text-end">Importo</th><th class="text-end">Credito dopo</th></tr></thead><tbody>${mv.map(x => `<tr ${x.rid ? `class="clk" onclick="reportRicarica(${x.rid})"` : ''}><td class="nowrap small">${esc(x.data)}</td><td><span class="pill ${x.tipo === 'Ricarica' ? 'pill-green' : x.tipo === 'Lavaggio' ? 'pill-cyan' : 'pill-violet'}">${esc(x.tipo)}</span></td><td class="small">${esc(x.det)}</td><td class="text-end nowrap fw-bold ${x.imp < 0 ? 'text-danger' : 'text-success'}">${signEur(x.imp)}</td><td class="text-end nowrap">${x.dopo !== undefined && x.dopo !== null ? eur(x.dopo) : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty"><i class="fas fa-ticket"></i>Nessun movimento registrato</div>'}`});
 }
-function excelMovimenti() { exportExcel([{name:'Movimenti tessera', head:['Data', 'Movimento', 'Dettaglio', 'Importo €', 'Credito dopo €'], rows:movimentiList().map(x => [x.data, x.tipo, x.det, round2(x.imp), x.dopo ?? ''])}], `Movimenti_tessera_lavaggi_${todayISO()}.xlsx`); }
 async function modificaCreditoTessera() {
   if (!await Admin.require('Modifica credito tessera')) return;
   const cr = creditoTessera();
@@ -2537,7 +2542,7 @@ function renderAdmin() {
   if (!Admin.isOn()) {
     el.innerHTML = `<div class="login-box card-x"><div class="bd p-4"><div class="lk"><i class="fas fa-lock"></i></div><h4 class="fw-bold">Area Amministrazione</h4><p class="text-muted small">Gestione completa di veicoli, operatori, officine, email, piani di manutenzione, dati e backup.</p>
       <input type="password" class="form-control form-control-lg text-center fw-bold mb-2" id="adm-login" placeholder="Password" autocomplete="current-password"><button class="btn btn-danger w-100 fw-bold py-2" id="adm-go"><i class="fas fa-unlock me-1"></i>Entra</button>
-      <div class="small text-muted mt-3"><i class="fas fa-user me-1"></i>Accesso registrato a nome di <b>${esc(who())}</b></div></div></div>`;
+      </div></div>`;
     const go = () => { if (Admin.login(v('adm-login'))) { toast('Benvenuto nell\'area Admin', 'ok'); renderAdmin(); } else { toast('Password errata', 'err'); $('#adm-login').select(); } };
     $('#adm-go').onclick = go; $('#adm-login').onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => $('#adm-login')?.focus(), 50);
     return;
@@ -2558,7 +2563,7 @@ function admPanoramica(b) {
       <div class="mini"><div class="v">${nRec}</div><div class="t">Interventi storico</div></div><div class="mini"><div class="v">${DB.wash.length}</div><div class="t">Lavaggi</div></div>
       <div class="mini"><div class="v">${DB.plans.length}</div><div class="t">Piani manutenzione</div></div><div class="mini"><div class="v">${DB.trash.length}</div><div class="t">Nel cestino</div></div>
       <div class="mini"><div class="v">${DB.log.length}</div><div class="t">Operazioni registrate</div></div><div class="mini"><div class="v">${(size / 1024).toFixed(0)} KB</div><div class="t">Dati totali</div></div></div>
-    <div class="kv"><div>Versione</div><div>${APP_VERSION}${TEST_MODE ? ' <span class="pill pill-amber">modalità prova</span>' : ''}</div><div>Cloud</div><div>${esc(Store.statusMsg)}</div><div>Operatore attivo</div><div>${esc(who())} <button class="btn btn-sm btn-link p-0 ms-2" onclick="pickOperator()">cambia</button></div><div>Dispositivo</div><div class="mono">${esc(device())}</div><div>Backup cloud</div><div>${(CFG().backupIndex || []).length ? 'ultimo ' + fmtD(CFG().backupIndex[0]) + ` (${CFG().backupIndex.length} conservati)` : 'nessuno ancora'}</div></div>`)
+    <div class="kv"><div>Versione</div><div>${APP_VERSION}${TEST_MODE ? ' <span class="pill pill-amber">modalità prova</span>' : ''}</div><div>Cloud</div><div>${esc(Store.statusMsg)}</div><div>Dispositivo</div><div class="mono">${esc(device())}</div><div>Backup cloud</div><div>${(CFG().backupIndex || []).length ? 'ultimo ' + fmtD(CFG().backupIndex[0]) + ` (${CFG().backupIndex.length} conservati)` : 'nessuno ancora'}</div></div>`)
     + card('Sicurezza', 'fa-shield-halved', `<p class="small mb-1">La password protegge l'area admin, la modifica/eliminazione dello storico e l'eliminazione dei lavaggi. Nessun dato viene cancellato davvero: ogni eliminazione finisce nel <a href="#" onclick="ADM.sec='cestino';renderAdmin();return false">cestino</a>.</p><p class="small text-muted mb-0">Nota: è una protezione dell'interfaccia (l'app gira nel browser); per una sicurezza piena andrebbero configurate le regole di accesso di Firebase.</p>`);
 }
 function admImpostazioni(b) {
@@ -2571,7 +2576,7 @@ function admImpostazioni(b) {
       <div class="col-md-3"><label class="lbl">Sessione admin (minuti)</label><input type="number" class="form-control" id="st-sess" value="${s.sessioneAdminMin}"></div>
       <div class="col-md-3"><label class="lbl">Revisione modulo cartaceo</label><input class="form-control" id="st-rev" value="${escA(s.revisioneModulo)}"></div>
       <div class="col-md-6"><label class="lbl">Programma email preferito</label><select class="form-select" id="st-mail"><option value="mailto" ${s.emailClient === 'mailto' ? 'selected' : ''}>Programma email del PC (Outlook/Mail)</option><option value="gmail" ${s.emailClient === 'gmail' ? 'selected' : ''}>Gmail (evidenziato)</option></select></div>
-      <div class="col-12">${[['st-avv', 'avvisiAvvio', 'Mostra la bacheca avvisi all\'apertura'], ['st-suono', 'suono', 'Suono per i ritiri di oggi'], ['st-lunedi', 'lavaggioPrimoLunedi', 'Promemoria lavaggio il primo lunedì del mese'], ['st-json', 'backupJsonSegnalazione', 'Scarica un backup JSON ad ogni nuova segnalazione (come v15)'], ['st-op', 'chiediOperatore', 'Chiedi "chi sta usando l\'app" all\'apertura (tracciabilità)']].map(([id, k, l]) => `<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="${id}" ${s[k] ? 'checked' : ''}><label class="form-check-label" for="${id}">${l}</label></div>`).join('')}</div>
+      <div class="col-12">${[['st-avv', 'avvisiAvvio', 'Mostra la bacheca avvisi all\'apertura'], ['st-suono', 'suono', 'Suono per i ritiri di oggi'], ['st-lunedi', 'lavaggioPrimoLunedi', 'Promemoria lavaggio il primo lunedì del mese'], ['st-json', 'backupJsonSegnalazione', 'Scarica un backup JSON ad ogni nuova segnalazione (come v15)']].map(([id, k, l]) => `<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="${id}" ${s[k] ? 'checked' : ''}><label class="form-check-label" for="${id}">${l}</label></div>`).join('')}</div>
       <div class="col-12"><button class="btn btn-primary fw-bold" id="st-save"><i class="fas fa-save me-1"></i>Salva impostazioni</button></div></div>`)
     + card('Tessera autolavaggio (gettoni)', 'fa-ticket', `<div class="row g-3">
       <div class="col-md-6"><label class="lbl">Nome tessera</label><input class="form-control" id="tx-nome" value="${escA(s.tessera.nome)}"></div>
@@ -2585,7 +2590,7 @@ function admImpostazioni(b) {
   $('#st-save').onclick = () => {
     const old = clone(s);
     Object.assign(s, {nomeEnte:v('st-ente'), titolo:v('st-tit'), sogliaLavaggio:num(v('st-lav')) || 30, sogliaPreventivo:num(v('st-prev')) || 2600, sessioneAdminMin:num(v('st-sess')) || 30, revisioneModulo:v('st-rev'), emailClient:v('st-mail'),
-      avvisiAvvio:v('st-avv'), suono:v('st-suono'), lavaggioPrimoLunedi:v('st-lunedi'), backupJsonSegnalazione:v('st-json'), chiediOperatore:v('st-op')});
+      avvisiAvvio:v('st-avv'), suono:v('st-suono'), lavaggioPrimoLunedi:v('st-lunedi'), backupJsonSegnalazione:v('st-json')});
     const ch = Object.keys(s).filter(k => k !== 'passwordHash' && String(s[k]) !== String(old[k])).map(k => `${k}: ${old[k]} → ${s[k]}`);
     if (ch.length) logA('Admin', 'Impostazioni modificate: ' + ch.join('; '));
     Store.save('config'); toast('Impostazioni salvate', 'ok');
@@ -2713,7 +2718,7 @@ function admPiani(b) {
   $('#pl-apply').onclick = () => { let n = 0; vehicles().forEach(vh => CFG().pianiModello.forEach(tpl => { if ((!tpl.tipi || tpl.tipi.includes(vh.tipo)) && !DB.plans.some(p => p.mezzo === vh.nome && p.codice === tpl.codice)) { DB.plans.push(planFromTemplate(tpl, vh.nome)); n++; } })); logA('Manutenzione', `Aggiunti ${n} piani predefiniti mancanti`); Store.save('plans'); toast(`${n} piani aggiunti`, 'ok'); renderAdmin(); };
   $('#pl-js').onclick = () => { try { const x = JSON.parse($('#pl-json').value); if (!Array.isArray(x)) throw new Error('deve essere un elenco'); CFG().pianiModello = x; logA('Admin', 'Modelli piani manutenzione modificati'); Store.save('config'); toast('Salvato', 'ok'); } catch (e) { toast('JSON non valido: ' + esc(e.message), 'err'); } };
 }
-function trashLabel(t) { const d = t.data || {}; return d.problema || d.text || d.nome || (d.tipo && d.mezzo ? `${d.tipo} ${d.mezzo} ${d.data}` : '') || JSON.stringify(d).slice(0, 80); }
+function trashLabel(t) { const d = t.data || {}; if (t.tipo === 'ricarica tessera') return `Ricarica ${eur(d.importo)}${d.bonus ? ' + bonus ' + eur(d.bonus) : ''} del ${d.data} · ${d.operatore}`; return d.problema || d.text || d.nome || (d.tipo && d.mezzo ? `${d.tipo} ${d.mezzo} ${d.data}` : '') || JSON.stringify(d).slice(0, 80); }
 function admCestino(b) {
   const types = [...new Set(DB.trash.map(t => t.tipo))];
   const list = DB.trash.filter(t => !ADM.trashF || t.tipo === ADM.trashF);
@@ -2727,6 +2732,7 @@ function restoreTrash(id) {
   switch (t.tipo) {
     case 'intervento storico': (DB.flotta[t.mezzo] = DB.flotta[t.mezzo] || []).push(d); docs.push('flotta'); break;
     case 'segnalazione': DB.tickets.push(d); docs.push('tickets'); break;
+    case 'ricarica tessera': if (DB.tessera.ricariche.some(x => x.id === d.id)) { toast('Ricarica già presente', 'warn'); return; } ripristinaRicarica(d); docs.push('tessera', 'wash'); break;
     case 'lavaggio': DB.wash.push(d); docs.push('wash'); if (d.autolavaggio) { addRettifica(-(+d.importo || 0), 'ripristino', `Lavaggio ripristinato dal cestino: ${d.mezzo} del ${d.data} (${gtxt(d.gettoni)})`, !d.ricaricaId); docs.push('tessera'); } break;
     case 'nota calendario': DB.notes.push(d); docs.push('notes'); break;
     case 'piano manutenzione': DB.plans.push(d); docs.push('plans'); break;
@@ -2915,6 +2921,7 @@ const App = {
     window.addEventListener('hashchange', () => { const x = location.hash.slice(1); if (x !== this.view && VIEWS.some(y => y[0] === x)) this.go(x); });
   },
   go(k) {
+    if (k === 'admin') setCurrentOp('');
     this.view = k; $$('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.view === k));
     $$('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + k));
     if (location.hash.slice(1) !== k) history.replaceState(null, '', '#' + k);
@@ -2933,8 +2940,6 @@ const App = {
   renderHeader() {
     if (!DB.config) return; const s = SET();
     $('#hdr-title').textContent = s.titolo; $('#hdr-sub').textContent = s.nomeEnte; document.title = `${s.titolo} · ${s.nomeEnte}`;
-    const op = currentOp();
-    $('#hdr-op').innerHTML = `<i class="fas fa-user"></i>${op ? esc(op) : '<span class="opacity-75">Chi sei?</span>'}`;
     $('#hdr-cloud').innerHTML = `<span class="cloud-dot ${Store.status}"></span><span class="d-none d-md-inline">${esc(Store.statusMsg)}</span>`; $('#hdr-cloud').title = Store.statusMsg;
     const ab = $('#hdr-admin'); ab.classList.toggle('on', Admin.isOn()); ab.innerHTML = Admin.isOn() ? '<i class="fas fa-unlock"></i><span class="d-none d-sm-inline">Admin</span>' : '<i class="fas fa-lock"></i><span class="d-none d-sm-inline">Admin</span>';
   },
@@ -2949,7 +2954,7 @@ const App = {
     seedV15IfEmpty(); generatePlans(); Backup.local(); syncAutistiTurni();
     this.refresh();
     const next = () => { if (SET().avvisiAvvio) setTimeout(() => checkAvvisi(false), 300); };
-    if (SET().chiediOperatore && !currentOp()) setTimeout(() => pickOperator(next), 400); else next();
+    next();
   }
 };
 
@@ -2994,7 +2999,7 @@ function renderRubrica() {
 function renderGuida() {
   $('#view-guida').innerHTML = `<div class="card-x manual"><div class="bd p-4" style="max-width:900px">
     <h3 class="fw-bold">Guida al gestionale veicoli</h3><p class="lead">Versione ${APP_VERSION}. Tutti i dati della versione precedente sono conservati e utilizzati.</p>
-    <h4><i class="fas fa-user-check me-2"></i>0. Chi sei</h4><p>All'apertura scegli il tuo nome (tasto con il tuo cognome). Ogni operazione viene registrata con nome, data/ora e dispositivo: lo trovi in <b>Storico → Chi ha fatto cosa</b>. Puoi cambiare nome dal pulsante con l'omino in alto. I nomi degli autisti vengono letti dall'app Turni.</p>
+    <h4><i class="fas fa-user-check me-2"></i>0. Chi esegue l'operazione</h4><p>Non serve accedere all'apertura: ogni modulo (segnalazione, appuntamento, officina, ritiro, lavaggio, ricarica…) chiede chi esegue l'operazione. Tocca il tuo nome nei tasti rapidi. Ogni operazione viene registrata con quel nome, data/ora e dispositivo: lo trovi in <b>Storico → Chi ha fatto cosa</b>. I nomi degli autisti vengono letti dall'app Turni.</p>
     <h4><i class="fas fa-exclamation-triangle me-2"></i>1. Segnalare un guasto</h4><p>Nella <b>Bacheca</b> compila la scheda a sinistra: veicolo, km, operatore (tocca il tuo nome nei tasti rapidi), descrizione. Indica la priorità e se il mezzo è <b>fermo</b>. La categoria viene riconosciuta in automatico se non la scegli.</p>
     <h4><i class="fas fa-shoe-prints me-2"></i>2. I 5 passi della riparazione</h4><p>Ogni segnalazione ha una <b>Scheda intervento</b> che segue il modulo cartaceo:</p>
     <ol><li><b>Segnalazione</b> — riscontro del guasto.</li><li><b>Appuntamento</b> — officina, data, ora (tasti rapidi per le officine), file calendario .ics, email all'Economato.</li><li><b>Email / Preventivo</b> — invio email informativa, importo del preventivo; oltre ${eur(SET().sogliaPreventivo)} va registrata l'autorizzazione.</li><li><b>In officina</b> — chi porta il mezzo, data prevista di ritiro, note dell'officina.</li><li><b>Ritiro</b> — intervento eseguito, km, costo, n. fattura: l'intervento passa allo storico e il mezzo torna operativo.</li></ol>
