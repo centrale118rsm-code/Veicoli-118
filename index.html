@@ -652,27 +652,17 @@ function defaultConfig() {
       officina: {nome:'Richiesta all\'officina', quando:'Contatto diretto con l\'officina (se ha un indirizzo email in rubrica)', gruppi:[], cc:'', oggetto:'Richiesta intervento veicolo {mezzo} ({targa})', corpo:'Buongiorno,\n\nper il veicolo {mezzo} targa {targa} (km {km}) segnaliamo:\n{problema}\n\nChiediamo cortesemente disponibilità per un appuntamento.\n\nCordiali saluti,\n{operatore} - Centrale 118 San Marino'},
       ritiro: {nome:'Mezzo ritirato / di nuovo operativo', quando:'Dopo la chiusura (ritiro) di un intervento', gruppi:['autisti'], cc:'', oggetto:'{mezzo} di nuovo OPERATIVO', corpo:'Il veicolo {mezzo} ({targa}) è stato ritirato da {officina} ed è di nuovo operativo.\n\nRitirato da: {operatore}\nData: {data}\nKm: {km}\n\nIntervento eseguito:\n{intervento}\n\n118 San Marino'},
       nota: {nome:'Nota di calendario', quando:'Aggiunta di una nota con "Invia email"', gruppi:['avvisi_note'], cc:'', oggetto:'AVVISO NOTA 118 San Marino', corpo:'Nuova nota per il {dataNota}:\n\n{testo}'},
-      scadenza: {nome:'Manutenzioni in scadenza', quando:'Pulsante "Email scadenze" nella pagina Manutenzioni', gruppi:['autisti'], cc:'', oggetto:'Manutenzioni programmate in scadenza - {data}', corpo:'Riepilogo manutenzioni programmate scadute o in scadenza:\n\n{elenco}\n\n118 San Marino'},
       ricarica: {nome:'Ricarica tessera autolavaggio → Economato', quando:'Dopo una ricarica della tessera a gettoni (pagina Lavaggi)', gruppi:['economato'], cc:'', oggetto:'Ricarica tessera autolavaggio {importo} - {data}', corpo:'Buongiorno,\n\nsi comunica la ricarica della tessera a gettoni dell\'autolavaggio.\n\nRicaricata da: {operatore}\nData ricarica: {data}\nImporto caricato: {importo}\nBonus autolavaggio: {bonus}\nCredito prima della ricarica: {creditoPrima}\nNuovo credito: {credito}\n\nUTILIZZO DAL {periodo}:\nLavaggi con tessera: {nLavaggi}\nGettoni utilizzati: {gettoni} ({spesa})\n\n{elenco}\n\nIn allegato il report in PDF.\n\nCordiali saluti,\n{operatore} - Centrale 118 San Marino'},
       comunicazione: {nome:'Comunicazione generica', quando:'Pulsante "Email" della barra / pagina Comunicazioni', gruppi:['autisti'], cc:'', oggetto:'COMUNICAZIONE 118 ({gruppiNomi})', corpo:'Gentili,\nDa Centrale 118.\n\n[INSERIRE MESSAGGIO]\n\nCordiali saluti, 118 San Marino'}
     },
-    pianiModello: [
-      {codice:'tagliando', nome:'Tagliando (olio + filtri)', categoria:'Meccanica', km:30000, mesi:12, dateFisse:[], preavvisoKm:1500, preavvisoGiorni:30, tipi:['Ambulanza','Automedica'], keywords:['tagliando','cambio olio','olio motore'], escludi:[], checklist:['Fissare appuntamento con l\'officina','Sostituzione olio motore','Sostituzione filtri (olio, aria, gasolio, abitacolo)','Controllo livelli (freni, refrigerante, AdBlue)','Controllo usura freni e pneumatici','Reset spia service','Annotare km, costo e prossima scadenza']},
-      {codice:'revisione', nome:'Revisione ministeriale', categoria:'Altro', km:null, mesi:12, dateFisse:[], preavvisoKm:0, preavvisoGiorni:30, tipi:['Ambulanza','Automedica'], keywords:['revisione'], escludi:['vano','sanitari','presidi','allestimento'], checklist:['Prenotare la revisione','Verificare luci, tergicristalli, pneumatici','Portare libretto di circolazione','Ritirare esito e aggiornare il libretto']},
-      {codice:'vano', nome:'Revisione vano sanitario / allestimento', categoria:'Sanitaria', km:null, mesi:12, dateFisse:[], preavvisoKm:0, preavvisoGiorni:30, tipi:['Ambulanza'], keywords:['revisione vano','revisione allestimento','revisione sanitaria'], escludi:[], checklist:['Contattare ditta allestitrice','Controllo impianto ossigeno','Controllo impianto elettrico sanitario','Controllo barella e ancoraggi','Controllo climatizzazione vano']},
-      {codice:'gomme_inv', nome:'Montaggio gomme invernali', categoria:'Pneumatici', km:null, mesi:null, dateFisse:['11-15'], preavvisoKm:0, preavvisoGiorni:30, tipi:['Ambulanza','Automedica'], keywords:['est>inv','estive>termiche','estive>invernali','a termiche','montate termiche','gomme termiche','montate invernali','nuove (invernali)'], escludi:[], checklist:['Prenotare il gommista','Controllo usura e data gomme','Montaggio e equilibratura','Controllo pressione','Annotare km']},
-      {codice:'gomme_est', nome:'Montaggio gomme estive', categoria:'Pneumatici', km:null, mesi:null, dateFisse:['04-15'], preavvisoKm:0, preavvisoGiorni:30, tipi:['Ambulanza','Automedica'], keywords:['inv>est','termiche>estive','invernali>estive','montate estive','a estive','nuove (estive)'], escludi:[], checklist:['Prenotare il gommista','Controllo usura e data gomme','Montaggio e equilibratura','Controllo pressione','Annotare km']},
-      {codice:'estintore', nome:'Controllo estintore', categoria:'Altro', km:null, mesi:6, dateFisse:[], preavvisoKm:0, preavvisoGiorni:15, tipi:['Ambulanza','Automedica'], keywords:['estintore'], escludi:[], checklist:['Verifica manometro','Verifica sigillo e cartellino','Annotare data controllo']}
-    ],
     impostazioni: {
       nomeEnte:'118 SAN MARINO SOCCORSO', titolo:'Piano Manutenzione Veicoli',
       sogliaLavaggio:30, sogliaPreventivo:2600, backupJsonSegnalazione:true,
-      suono:true, avvisiAvvio:true, lavaggioPrimoLunedi:true, emailClient:'mailto',
+      suono:true, avvisiAvvio:true, emailClient:'mailto',
       tessera:{nome:'Tessera autolavaggio', valoreGettone:1, sogliaBonus:20, bonusPerc:10, creditoBasso:15},
       revisioneModulo:'23/09/25', sessioneAdminMin:30, chiediOperatore:false,
       passwordHash: pwHash('ambulanza')
     },
-    pianiGenerati: false,
     backupIndex: []
   };
 }
@@ -1457,7 +1447,6 @@ function modalRitiro(id, interno = false) {
       <div class="col-6"><label class="lbl">Costo (€)</label><input type="number" step="0.01" class="form-control" id="rt-cost" value="${escA((t.preventivo && t.preventivo.importo) || '')}"></div>
       <div class="col-6"><label class="lbl">N. fattura / documento</label><input class="form-control" id="rt-doc"></div>
       <div class="col-6"><label class="lbl">Garanzia</label><select class="form-select" id="rt-gar"><option value="">No</option><option value="si">Sì, in garanzia</option></select></div>
-      ${planLinkSelect(t)}
       <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="rt-mail"><label class="form-check-label small fw-bold" for="rt-mail">Avvisa via email che il mezzo è di nuovo operativo</label></div></div></div>`,
     footer:`<button class="btn btn-light" data-bs-dismiss="modal">Annulla</button><button class="btn btn-success fw-bold" id="rt-ok"><i class="fas fa-check me-1"></i>Chiudi intervento</button>`});
   $('#rt-ok', m.el).onclick = () => {
@@ -1469,7 +1458,6 @@ function modalRitiro(id, interno = false) {
     const c = num(v('rt-cost', m.el)); if (c !== null) t.costo = c;
     if (v('rt-doc', m.el)) t.documento = v('rt-doc', m.el);
     if (v('rt-gar', m.el)) t.garanzia = true;
-    const pl = v('rt-plan', m.el); if (pl) t.pianoId = +pl;
     if (interno) { t.officina = t.officina || 'Risolto internamente'; t.operatoreConsegna = t.operatoreConsegna || '-'; t.dataIngresso = t.dataIngresso || ts; }
     t.stato = 'concluso'; t.chiusoDa = who(); t.chiusoIl = nowTS();
     addEv(t, 'chiusura', `${interno ? 'Risolto senza officina' : 'Ritirato da ' + (t.officina || '')} · ${op}${km ? ' · km ' + km : ''}${c !== null ? ' · ' + eur(c) : ''}\n${iv}`, ts);
@@ -1483,11 +1471,6 @@ function modalRitiro(id, interno = false) {
   };
 }
 function risoltoInterno(id) { modalRitiro(id, true); }
-function planLinkSelect(t) {
-  const pl = DB.plans.filter(p => p.mezzo === t.mezzo && p.attivo !== false); if (!pl.length) return '';
-  const guess = pl.find(p => p.id === t.pianoId) || pl.find(p => planMatches(p, t));
-  return `<div class="col-12"><label class="lbl">Conta come manutenzione programmata</label><select class="form-select" id="rt-plan"><option value="">— No —</option>${pl.map(p => `<option value="${p.id}" ${guess && guess.id === p.id ? 'selected' : ''}>${esc(p.nome)}</option>`).join('')}</select></div>`;
-}
 
 /* =================== MODIFICA / ELIMINA =================== */
 function modificaTicket(id) {
@@ -1543,9 +1526,9 @@ function stampaModuloVuoto() {
 /* ===== manut.js ===== */
 'use strict';
 /* =====================================================================
-   MANUTENZIONE PROGRAMMATA — piani per veicolo, km, scadenze, checklist
-   L'ultima esecuzione viene riconosciuta anche dallo storico esistente
-   (parole chiave) così i dati vecchi sono subito utilizzati.
+   KM E GOMME
+   I vecchi piani automatici (documento "plans") restano salvati ma non
+   vengono più creati né mostrati.
    ===================================================================== */
 function addKm(mezzo, km, fonte, save = true) {
   const n = num(km); if (n === null || n <= 0) return;
@@ -1563,203 +1546,6 @@ function currentKm(mezzo) {
   return best;
 }
 
-/* --- piani --- */
-function planFromTemplate(tpl, mezzo) {
-  return {id:uid(), mezzo, codice:tpl.codice, nome:tpl.nome, categoria:tpl.categoria, km:tpl.km, mesi:tpl.mesi, dateFisse:[...(tpl.dateFisse || [])],
-    preavvisoKm:tpl.preavvisoKm, preavvisoGiorni:tpl.preavvisoGiorni, keywords:[...(tpl.keywords || [])], escludi:[...(tpl.escludi || [])],
-    checklist:[...(tpl.checklist || [])], officina:'', attivo:true, ultimaData:'', ultimiKm:'', note:'', creatoDa:who(), creatoIl:nowTS()};
-}
-function generatePlans() {
-  if (CFG().pianiGenerati || DB.plans.length) { if (!CFG().pianiGenerati) { CFG().pianiGenerati = true; Store.save('config'); } return; }
-  vehicles().forEach(vh => CFG().pianiModello.forEach(tpl => { if (!tpl.tipi || tpl.tipi.includes(vh.tipo)) DB.plans.push(planFromTemplate(tpl, vh.nome)); }));
-  CFG().pianiGenerati = true;
-  logA('Manutenzione', `Creati ${DB.plans.length} piani di manutenzione programmata dai modelli predefiniti`);
-  Store.save('plans', 'config');
-}
-function recText(r) { return norm(`${r.problema || ''} ${r.intervento || ''}`); }
-function planMatches(p, r) {
-  if (r.pianoId) return r.pianoId === p.id;
-  const t = recText(r);
-  return (p.keywords || []).some(k => k && t.includes(norm(k))) && !(p.escludi || []).some(k => k && t.includes(norm(k)));
-}
-function planHistory(p) { return (DB.flotta[p.mezzo] || []).filter(r => planMatches(p, r)).sort((a, b) => (recDate(b) || 0) - (recDate(a) || 0)); }
-function planLast(p) {
-  const h = planHistory(p)[0];
-  let last = h ? {data:recDate(h), km:num(h.kmRitiro) ?? num(h.km), rec:h} : null;
-  const md = parseDate(p.ultimaData);
-  if (md && (!last || md > last.data)) last = {data:md, km:num(p.ultimiKm), rec:null, manuale:true};
-  else if (last && last.km === null && num(p.ultimiKm) !== null && md && Math.abs(daysDiff(md, last.data)) < 3) last.km = num(p.ultimiKm);
-  return last;
-}
-function nextFixed(p, from) {
-  const out = [];
-  for (const md of (p.dateFisse || [])) {
-    const [mm, dd] = md.split('-').map(Number); if (!mm || !dd) continue;
-    for (let y = from.getFullYear(); y <= from.getFullYear() + 2; y++) { const d = new Date(y, mm - 1, dd); if (d >= from) { out.push(d); break; } }
-  }
-  return out.sort((a, b) => a - b)[0] || null;
-}
-function planStatus(p) {
-  const last = planLast(p); const today = dayStart(new Date()); const ck = currentKm(p.mezzo).km;
-  let nextDate = null, nextKm = null;
-  if (p.mesi && last && last.data) nextDate = addMonths(dayStart(last.data), +p.mesi);
-  if (p.dateFisse && p.dateFisse.length) { const base = last && last.data ? new Date(dayStart(last.data).getTime() + 60 * 864e5) : today; const f = nextFixed(p, base); if (f && (!nextDate || f < nextDate)) nextDate = f; }
-  if (p.km && last && last.km !== null && last.km !== undefined) nextKm = last.km + +p.km;
-  const daysLeft = nextDate ? daysDiff(today, nextDate) : null;
-  const kmLeft = nextKm !== null && ck !== null ? nextKm - ck : null;
-  let stato = 'unk';
-  if (daysLeft !== null || kmLeft !== null) {
-    stato = 'ok';
-    if ((daysLeft !== null && daysLeft <= (p.preavvisoGiorni ?? 30)) || (kmLeft !== null && kmLeft <= (p.preavvisoKm ?? 1000))) stato = 'due';
-    if ((daysLeft !== null && daysLeft < 0) || (kmLeft !== null && kmLeft <= 0)) stato = 'over';
-  }
-  return {stato, last, nextDate, nextKm, daysLeft, kmLeft, curKm:ck};
-}
-const PSTAT_L = {ok:'In regola', due:'In scadenza', over:'Scaduta', unk:'Da impostare'};
-function pstatText(s) {
-  const parts = [];
-  if (s.nextDate) parts.push(fmtD(s.nextDate) + (s.daysLeft !== null ? ` (${s.daysLeft < 0 ? -s.daysLeft + ' gg fa' : s.daysLeft + ' gg'})` : ''));
-  if (s.nextKm !== null) parts.push('a ' + s.nextKm.toLocaleString('it-IT') + ' km' + (s.kmLeft !== null ? ` (${s.kmLeft <= 0 ? 'superati di ' + (-s.kmLeft).toLocaleString('it-IT') : 'mancano ' + s.kmLeft.toLocaleString('it-IT')})` : ''));
-  return parts.join(' · ') || (s.last ? 'ultima ' + fmtD(s.last.data) : 'nessuna esecuzione trovata');
-}
-function duePlans() {
-  return DB.plans.filter(p => p.attivo !== false && vehNames().includes(p.mezzo)).map(p => ({p, s:planStatus(p)}))
-    .filter(x => x.s.stato === 'due' || x.s.stato === 'over').sort((a, b) => (a.s.stato === 'over' ? -1 : 0) - (b.s.stato === 'over' ? -1 : 0) || (a.s.daysLeft ?? 9e9) - (b.s.daysLeft ?? 9e9));
-}
-
-/* --- vista --- */
-function renderManutenzioni() {
-  const el = $('#view-manutenzioni');
-  const vs = vehicles(); const active = DB.plans.filter(p => p.attivo !== false && vs.some(x => x.nome === p.mezzo));
-  const stats = {ok:0, due:0, over:0, unk:0}; const st = new Map();
-  active.forEach(p => { const s = planStatus(p); st.set(p.id, s); stats[s.stato]++; });
-  const cols = []; active.forEach(p => { const k = p.codice || p.nome; if (!cols.some(c => c.k === k)) cols.push({k, nome:p.nome}); });
-  const due = active.map(p => ({p, s:st.get(p.id)})).filter(x => x.s.stato !== 'ok').sort((a, b) => ({over:0, due:1, unk:2}[a.s.stato] - {over:0, due:1, unk:2}[b.s.stato]) || (a.s.daysLeft ?? 9e9) - (b.s.daysLeft ?? 9e9));
-  el.innerHTML = `
-    <div class="view-title"><h2><i class="fas fa-calendar-check text-success me-2"></i>Manutenzione programmata</h2><span class="sub">Tagliandi, revisioni, gomme e controlli periodici con checklist</span>
-      <div class="actions"><button class="btn btn-sm btn-outline-primary" onclick="modalKm()"><i class="fas fa-tachometer-alt me-1"></i>Aggiorna km</button><button class="btn btn-sm btn-outline-secondary" onclick="modalGomme()"><i class="fas fa-compact-disc me-1"></i>Cambio gomme</button><button class="btn btn-sm btn-outline-success" onclick="emailScadenze()"><i class="fas fa-envelope me-1"></i>Email scadenze</button><button class="btn btn-sm btn-dark" onclick="modalPiano()"><i class="fas fa-plus me-1"></i>Nuovo piano</button></div></div>
-    <div class="kpis">
-      <div class="kpi" onclick="document.getElementById('pm-due').scrollIntoView({behavior:'smooth'})"><div class="ic ic-red"><i class="fas fa-exclamation-circle"></i></div><div><div class="v">${stats.over}</div><div class="t">Scadute</div></div></div>
-      <div class="kpi" onclick="document.getElementById('pm-due').scrollIntoView({behavior:'smooth'})"><div class="ic ic-amber"><i class="fas fa-hourglass-half"></i></div><div><div class="v">${stats.due}</div><div class="t">In scadenza</div></div></div>
-      <div class="kpi"><div class="ic ic-green"><i class="fas fa-check"></i></div><div><div class="v">${stats.ok}</div><div class="t">In regola</div></div></div>
-      <div class="kpi"><div class="ic ic-gray"><i class="fas fa-question"></i></div><div><div class="v">${stats.unk}</div><div class="t">Da impostare</div></div></div>
-    </div>
-    <div class="card-x"><div class="hd"><span class="ic ic-green"><i class="fas fa-th"></i></span>Quadro scadenze per veicolo<span class="right small text-muted fw-normal">Clicca una cella per dettagli, checklist e registrazione</span></div>
-      <div class="bd p0 tbl-wrap"><table class="tbl pmatrix"><thead><tr><th>Veicolo / km attuali</th>${cols.map(c => `<th>${esc(c.nome)}</th>`).join('')}</tr></thead><tbody>
-      ${vs.map(vh => { const ck = currentKm(vh.nome); return `<tr><td class="nowrap"><b><i class="fas ${vehIcon(vh.nome)} me-1 text-muted"></i>${esc(vh.nome)}</b><br><button class="btn btn-sm btn-link p-0 small" onclick="modalKm('${jsq(vh.nome)}')">${ck.km !== null ? ck.km.toLocaleString('it-IT') + ' km' : 'km non noti'} <i class="fas fa-pen ms-1"></i></button>${ck.data ? `<div class="small text-muted">${fmtD(ck.data)}</div>` : ''}</td>
-        ${cols.map(c => { const p = active.find(x => x.mezzo === vh.nome && (x.codice || x.nome) === c.k); if (!p) return '<td class="text-muted small">—</td>'; const s = st.get(p.id);
-          return `<td><span class="pstat ${s.stato}" onclick="dettaglioPiano(${p.id})" title="${escA(PSTAT_L[s.stato])}">${PSTAT_L[s.stato]}<small>${esc(pstatText(s))}</small></span></td>`; }).join('')}</tr>`; }).join('')}
-      </tbody></table></div></div>
-    <div class="row g-3"><div class="col-lg-7"><div class="card-x" id="pm-due"><div class="hd"><span class="ic ic-amber"><i class="fas fa-list-ol"></i></span>Da fare (${due.length})</div><div class="bd p0">
-      ${due.length ? `<table class="tbl"><tbody>${due.map(({p, s}) => `<tr class="clk" onclick="dettaglioPiano(${p.id})"><td><span class="pstat ${s.stato}" style="min-width:86px">${PSTAT_L[s.stato]}</span></td><td><b>${esc(p.mezzo)}</b> · ${esc(p.nome)}<div class="small text-muted">${esc(pstatText(s))}</div></td><td class="text-end nowrap"><button class="btn btn-sm btn-outline-success" onclick="event.stopPropagation();modalEseguiPiano(${p.id})"><i class="fas fa-check"></i></button> <button class="btn btn-sm btn-outline-dark" onclick="event.stopPropagation();programmaPiano(${p.id})" title="Apri segnalazione per l'officina"><i class="fas fa-tools"></i></button></td></tr>`).join('')}</tbody></table>` : '<div class="empty"><i class="fas fa-check-circle text-success"></i>Tutte le manutenzioni sono in regola</div>'}
-    </div></div></div>
-    <div class="col-lg-5"><div class="card-x"><div class="hd"><span class="ic ic-blue"><i class="fas fa-tachometer-alt"></i></span>Ultime letture km</div><div class="bd p0"><table class="tbl"><tbody>
-      ${DB.kmlog.slice().sort((a, b) => b.ts - a.ts).slice(0, 12).map(k => `<tr><td class="nowrap"><b>${esc(k.mezzo)}</b></td><td class="mono">${k.km.toLocaleString('it-IT')}</td><td class="small text-muted">${esc(k.data)}<br>${esc(k.fonte)} · ${esc(k.by || '')}</td></tr>`).join('') || '<tr><td class="text-muted small p-3">Nessuna lettura registrata: i km vengono presi anche da segnalazioni e storico.</td></tr>'}
-    </tbody></table></div></div></div></div>`;
-}
-
-function dettaglioPiano(id) {
-  const p = DB.plans.find(x => x.id === id); if (!p) return; const s = planStatus(p); const h = planHistory(p);
-  const m = openModal({title:`<i class="fas fa-calendar-check me-2"></i>${esc(p.nome)} · ${esc(p.mezzo)}`, color:'green', size:'modal-lg',
-    body:`<div class="d-flex align-items-center gap-2 mb-3"><span class="pstat ${s.stato}">${PSTAT_L[s.stato]}<small>${esc(pstatText(s))}</small></span><div class="small text-muted ms-2">Km attuali: <b>${s.curKm !== null ? s.curKm.toLocaleString('it-IT') : 'n/d'}</b></div></div>
-      <div class="kv mb-3"><div>Intervallo</div><div>${[p.km ? 'ogni ' + (+p.km).toLocaleString('it-IT') + ' km' : '', p.mesi ? 'ogni ' + p.mesi + ' mesi' : '', (p.dateFisse || []).length ? 'entro il ' + p.dateFisse.map(d => d.split('-').reverse().join('/')).join(' e il ') : ''].filter(Boolean).join(' · ') || '-'}</div>
-        <div>Preavviso</div><div>${p.preavvisoGiorni || 0} giorni${p.km ? ' / ' + (p.preavvisoKm || 0).toLocaleString('it-IT') + ' km' : ''}</div>
-        <div>Ultima esecuzione</div><div>${s.last ? `${fmtD(s.last.data)}${s.last.km !== null && s.last.km !== undefined ? ' · ' + s.last.km.toLocaleString('it-IT') + ' km' : ''}${s.last.manuale ? ' <span class="pill pill-gray">impostata a mano</span>' : ''}` : '<span class="text-muted">non trovata</span>'}</div>
-        ${p.officina ? `<div>Officina abituale</div><div>${esc(p.officina)}</div>` : ''}${p.note ? `<div>Note</div><div>${esc(p.note)}</div>` : ''}</div>
-      ${(p.checklist || []).length ? `<div class="sec-title">Passi da seguire</div><ol class="small">${p.checklist.map(c => `<li>${esc(c)}</li>`).join('')}</ol>` : ''}
-      <div class="sec-title">Esecuzioni nello storico (${h.length})</div>
-      ${h.length ? `<table class="tbl"><tbody>${h.slice(0, 10).map(r => `<tr class="clk" onclick="openRecord('${jsq(p.mezzo)}',${r.id})"><td class="nowrap">${fmtD(recDate(r))}</td><td>${esc(r.problema)}<div class="small text-muted">${esc(r.officina || '')} ${r.km ? '· ' + esc(r.km) + ' km' : ''}</div></td></tr>`).join('')}</tbody></table>` : '<div class="small text-muted">Nessuna esecuzione riconosciuta. Registrala o imposta l\'ultima data nel piano.</div>'}`,
-    footer:`<button class="btn btn-outline-secondary me-auto" onclick="modalPiano(${p.id})"><i class="fas fa-cog me-1"></i>Modifica piano</button><button class="btn btn-outline-dark" onclick="programmaPiano(${p.id})"><i class="fas fa-tools me-1"></i>Programma in officina</button><button class="btn btn-success fw-bold" onclick="modalEseguiPiano(${p.id})"><i class="fas fa-check me-1"></i>Registra esecuzione</button>`});
-  m.el.dataset.plan = id;
-}
-function modalEseguiPiano(id) {
-  const p = DB.plans.find(x => x.id === id); if (!p) return;
-  $$('.modal.show').forEach(x => { if (x.dataset.plan) bootstrap.Modal.getInstance(x)?.hide(); });
-  const ck = currentKm(p.mezzo).km;
-  const m = openModal({title:`<i class="fas fa-check-double me-2"></i>Registra: ${esc(p.nome)} · ${esc(p.mezzo)}`, color:'green', size:'modal-lg',
-    body:`<div class="row g-2">
-      <div class="col-md-4"><label class="lbl req">Data esecuzione</label><input type="date" class="form-control" id="pe-d" value="${todayISO()}"></div>
-      <div class="col-md-4"><label class="lbl">Km</label><input type="number" class="form-control" id="pe-km" value="${ck ?? ''}"></div>
-      <div class="col-md-4"><label class="lbl">Costo (€)</label><input type="number" step="0.01" class="form-control" id="pe-c"></div>
-      <div class="col-md-6">${fieldOff('pe-off', 'Officina / esecutore', p.officina || '')}</div>
-      <div class="col-md-6">${fieldOp('pe-op', 'Operatore', currentOp(), true)}</div>
-      ${(p.checklist || []).length ? `<div class="col-12"><div class="sec-title">Checklist <button type="button" class="btn btn-sm btn-link p-0 ms-auto" id="pe-all">seleziona tutto</button></div><div class="chk-list">${p.checklist.map((c, i) => `<div class="form-check"><input class="form-check-input" type="checkbox" id="pe-c${i}"><label class="form-check-label" for="pe-c${i}">${esc(c)}</label></div>`).join('')}</div></div>` : ''}
-      <div class="col-12"><label class="lbl">Note / lavori eseguiti</label><textarea class="form-control" id="pe-n" rows="3"></textarea></div></div>`,
-    footer:`<button class="btn btn-light" data-bs-dismiss="modal">Annulla</button><button class="btn btn-success fw-bold" id="pe-ok"><i class="fas fa-save me-1"></i>Registra nello storico</button>`});
-  const all = $('#pe-all', m.el); if (all) all.onclick = () => $$('.chk-list input', m.el).forEach(c => c.checked = true);
-  $('#pe-ok', m.el).onclick = () => {
-    const d = v('pe-d', m.el), op = v('pe-op', m.el); if (!d || !op) { toast('Indica data e operatore', 'warn'); return; }
-    const cl = (p.checklist || []).map((c, i) => ({voce:c, ok:$('#pe-c' + i, m.el).checked}));
-    const miss = cl.filter(x => !x.ok);
-    const ds = fmtD(d), km = v('pe-km', m.el), off = canonOfficina(v('pe-off', m.el)), note = v('pe-n', m.el), c = num(v('pe-c', m.el));
-    const rec = {id:uid(), type:'manutenzione', pianoId:p.id, categoria:p.categoria || 'Altro', mezzo:p.mezzo, veicolo:p.mezzo, km, dataSegnalazione:ds, operatoreSegnalazione:op,
-      problema:`MANUTENZIONE PROGRAMMATA: ${p.nome}`, stato:'concluso', officina:off || '-', operatoreConsegna:op, dataIngresso:ds, operatoreRitiro:op, dataChiusura:ds,
-      intervento:(note || p.nome) + (cl.length ? `\nChecklist: ${cl.length - miss.length}/${cl.length} completati` + (miss.length ? ` (mancano: ${miss.map(x => x.voce).join(', ')})` : '') : ''),
-      checklist:cl, costo:c ?? undefined, creatoDa:who(), creatoIl:nowTS(), timeline:[{ts:nowTS(), by:who(), t:'chiusura', x:`Manutenzione programmata registrata: ${p.nome}${km ? ' · km ' + km : ''}`}]};
-    DB.flotta[p.mezzo] = DB.flotta[p.mezzo] || []; DB.flotta[p.mezzo].push(rec);
-    if (km) addKm(p.mezzo, km, p.nome, false);
-    logA('Manutenzione', `${p.mezzo}: registrata "${p.nome}"${km ? ' a ' + km + ' km' : ''}`, {tipo:'storico', id:rec.id, mezzo:p.mezzo});
-    Store.save('flotta', 'kmlog'); m.close(); toast('Manutenzione registrata', 'ok');
-  };
-}
-function programmaPiano(id) {
-  const p = DB.plans.find(x => x.id === id); if (!p) return;
-  $$('.modal.show').forEach(x => { if (x.dataset.plan) bootstrap.Modal.getInstance(x)?.hide(); });
-  if (DB.tickets.some(t => t.pianoId === p.id)) { toast('Esiste già una segnalazione aperta per questa manutenzione', 'warn'); return; }
-  const ck = currentKm(p.mezzo).km;
-  const t = {id:uid(), type:'guasto', categoria:p.categoria || 'Altro', mezzo:p.mezzo, km:ck ? String(ck) : '', operatoreSegnalazione:who(), problema:`Manutenzione programmata: ${p.nome}` + ((p.checklist || []).length ? '\n- ' + p.checklist.join('\n- ') : ''),
-    dataSegnalazione:nowTS(), stato:'segnalato', officina:'', operatoreConsegna:'', dataIngresso:'', operatoreRitiro:'', dataChiusura:'', intervento:'', emailInviata:false,
-    priorita:'normale', fermo:false, pianoId:p.id, creatoDa:who(), creatoIl:nowTS(), timeline:[{ts:nowTS(), by:who(), t:'apertura', x:`Aperta da manutenzione programmata: ${p.nome}`}]};
-  DB.tickets.push(t); logA('Manutenzione', `${p.mezzo}: "${p.nome}" programmata (segnalazione aperta)`, {tipo:'ticket', id:t.id});
-  Store.save('tickets'); toast('Segnalazione creata: fissa l\'appuntamento', 'ok'); App.go('dashboard'); setTimeout(() => Scheda.open(t.id, 1), 250);
-}
-async function modalPiano(id) {
-  if (!await Admin.require('Gestione piani di manutenzione')) return;
-  $$('.modal.show').forEach(x => { if (x.dataset.plan) bootstrap.Modal.getInstance(x)?.hide(); });
-  const p = id ? DB.plans.find(x => x.id === id) : {mezzo:vehNames()[0], nome:'', categoria:'Meccanica', km:'', mesi:12, dateFisse:[], preavvisoKm:1000, preavvisoGiorni:30, keywords:[], escludi:[], checklist:[], officina:'', attivo:true, ultimaData:'', ultimiKm:'', note:''};
-  if (!p) return;
-  const m = openModal({title:`<i class="fas fa-cog me-2"></i>${id ? 'Modifica piano' : 'Nuovo piano di manutenzione'}`, color:'dark', size:'modal-lg',
-    body:`<div class="row g-2">
-      <div class="col-md-6"><label class="lbl req">Nome</label><input class="form-control fw-bold" id="pp-nome" value="${escA(p.nome)}" placeholder="es. Tagliando"></div>
-      <div class="col-md-3"><label class="lbl">Veicolo</label><select class="form-select" id="pp-mezzo" ${id ? 'disabled' : ''}>${id ? vehOptions(p.mezzo, true) : '<option value="__all">Tutti i veicoli</option>' + vehOptions(p.mezzo)}</select></div>
-      <div class="col-md-3"><label class="lbl">Categoria</label><select class="form-select" id="pp-cat">${catOptions(p.categoria)}</select></div>
-      <div class="col-md-3"><label class="lbl">Ogni … km</label><input type="number" class="form-control" id="pp-km" value="${escA(p.km || '')}"></div>
-      <div class="col-md-3"><label class="lbl">Ogni … mesi</label><input type="number" class="form-control" id="pp-mesi" value="${escA(p.mesi || '')}"></div>
-      <div class="col-md-6"><label class="lbl">Date fisse annuali (gg/mm, separate da virgola)</label><input class="form-control" id="pp-df" value="${escA((p.dateFisse || []).map(d => d.split('-').reverse().join('/')).join(', '))}" placeholder="es. 15/11"></div>
-      <div class="col-md-3"><label class="lbl">Preavviso giorni</label><input type="number" class="form-control" id="pp-pg" value="${escA(p.preavvisoGiorni ?? 30)}"></div>
-      <div class="col-md-3"><label class="lbl">Preavviso km</label><input type="number" class="form-control" id="pp-pk" value="${escA(p.preavvisoKm ?? 1000)}"></div>
-      <div class="col-md-6">${fieldOff('pp-off', 'Officina abituale', p.officina || '')}</div>
-      <div class="col-md-6"><label class="lbl">Parole chiave per riconoscerlo nello storico</label><input class="form-control" id="pp-kw" value="${escA((p.keywords || []).join(', '))}"></div>
-      <div class="col-md-6"><label class="lbl">Escludi se contiene</label><input class="form-control" id="pp-ex" value="${escA((p.escludi || []).join(', '))}"></div>
-      <div class="col-md-3"><label class="lbl">Ultima esecuzione (manuale)</label><input type="date" class="form-control" id="pp-ud" value="${escA(p.ultimaData || '')}"></div>
-      <div class="col-md-3"><label class="lbl">Km ultima esecuzione</label><input type="number" class="form-control" id="pp-uk" value="${escA(p.ultimiKm || '')}"></div>
-      <div class="col-12"><label class="lbl">Checklist — un passo per riga</label><textarea class="form-control" id="pp-cl" rows="6">${esc((p.checklist || []).join('\n'))}</textarea></div>
-      <div class="col-12"><label class="lbl">Note</label><input class="form-control" id="pp-n" value="${escA(p.note || '')}"></div>
-      <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="pp-att" ${p.attivo !== false ? 'checked' : ''}><label class="form-check-label" for="pp-att">Piano attivo</label></div></div></div>`,
-    footer:`${id ? '<button class="btn btn-outline-danger me-auto" id="pp-del"><i class="fas fa-trash me-1"></i>Elimina</button>' : ''}<button class="btn btn-light" data-bs-dismiss="modal">Annulla</button><button class="btn btn-primary fw-bold" id="pp-ok">Salva</button>`});
-  const read = () => ({nome:v('pp-nome', m.el), categoria:v('pp-cat', m.el), km:num(v('pp-km', m.el)) || null, mesi:num(v('pp-mesi', m.el)) || null,
-    dateFisse:v('pp-df', m.el).split(',').map(s => s.trim()).filter(Boolean).map(s => { const [d, mo] = s.split(/[\/.-]/); return d && mo ? `${pad(+mo)}-${pad(+d)}` : null; }).filter(Boolean),
-    preavvisoGiorni:num(v('pp-pg', m.el)) ?? 30, preavvisoKm:num(v('pp-pk', m.el)) ?? 0, officina:canonOfficina(v('pp-off', m.el)),
-    keywords:v('pp-kw', m.el).split(',').map(s => s.trim()).filter(Boolean), escludi:v('pp-ex', m.el).split(',').map(s => s.trim()).filter(Boolean),
-    ultimaData:v('pp-ud', m.el), ultimiKm:v('pp-uk', m.el), checklist:$('#pp-cl', m.el).value.split('\n').map(s => s.trim()).filter(Boolean), note:v('pp-n', m.el), attivo:v('pp-att', m.el)});
-  $('#pp-ok', m.el).onclick = () => {
-    const d = read(); if (!d.nome) { toast('Indica il nome', 'warn'); return; }
-    if (!d.km && !d.mesi && !d.dateFisse.length) { toast('Indica almeno un intervallo (km, mesi o date fisse)', 'warn'); return; }
-    if (id) { Object.assign(p, d, {modificatoDa:who(), modificatoIl:nowTS()}); logA('Manutenzione', `Piano modificato: ${p.mezzo} · ${p.nome}`); }
-    else {
-      const targets = v('pp-mezzo', m.el) === '__all' ? vehNames() : [v('pp-mezzo', m.el)];
-      const codice = 'c' + uid();
-      targets.forEach(mz => DB.plans.push({id:uid(), mezzo:mz, codice, ...d, creatoDa:who(), creatoIl:nowTS()}));
-      logA('Manutenzione', `Nuovo piano "${d.nome}" per ${targets.join(', ')}`);
-    }
-    Store.save('plans'); m.close();
-  };
-  const del = $('#pp-del', m.el); if (del) del.onclick = async () => {
-    if (!await confirmDlg(`Eliminare il piano "${esc(p.nome)}" di ${esc(p.mezzo)}?\nLo storico delle esecuzioni resta intatto; il piano va nel cestino.`, {danger:true})) return;
-    toTrash('piano manutenzione', p, {mezzo:p.mezzo}); DB.plans = DB.plans.filter(x => x.id !== p.id);
-    logA('Eliminazione', `Piano eliminato: ${p.mezzo} · ${p.nome}`); Store.save('plans'); m.close();
-  };
-}
 function modalKm(mezzo) {
   const m = openModal({title:'<i class="fas fa-tachometer-alt me-2"></i>Aggiorna chilometri', color:'blue', size:'modal-dialog-centered',
     body:`<div class="row g-2"><div class="col-12"><label class="lbl">Veicolo</label><select class="form-select fw-bold" id="km-m">${vehOptions(mezzo || '')}</select></div>
@@ -1794,10 +1580,6 @@ function modalGomme(mezzo) {
     logA('Gomme', `${mz}: ${tp} presso ${of} a ${km} km`, {tipo:'storico', id:rec.id, mezzo:mz});
     Store.save('flotta', 'kmlog'); m.close(); toast('Cambio gomme registrato', 'ok');
   };
-}
-function emailScadenze() {
-  const d = duePlans(); if (!d.length) { toast('Nessuna manutenzione scaduta o in scadenza', 'info'); return; }
-  composeEmail('scadenza', {data:fmtD(new Date()), operatore:currentOp(), elenco:d.map(({p, s}) => `- ${p.mezzo} · ${p.nome}: ${PSTAT_L[s.stato].toUpperCase()} — ${pstatText(s)}`).join('\n')});
 }
 
 /* ===== storico.js ===== */
@@ -2037,14 +1819,13 @@ function reportExcel() {
 function apriStorico(n) {
   const st = vehState(n), ck = currentKm(n), vh = veh(n);
   const recs = (DB.flotta[n] || []).slice().sort((a, b) => (recDate(b) || 0) - (recDate(a) || 0));
-  const w = lastWash(n); const pl = DB.plans.filter(p => p.mezzo === n && p.attivo !== false).map(p => ({p, s:planStatus(p)}));
+  const w = lastWash(n);
   const cost = recs.reduce((s, r) => s + (num(r.costo) || 0), 0);
   const open = DB.tickets.filter(t => t.mezzo === n);
   openModal({id:'veh-modal', title:`<i class="fas ${vehIcon(n)} me-2"></i>${esc(n)} <span class="badge bg-light text-dark ms-1 mono">${esc(vh.targa || '')}</span> <span class="vstate ${st.c} ms-2 mt-0">${st.l}</span>`, color:'dark', size:'modal-xl',
     body:`<div class="minis mb-3"><div class="mini"><div class="v">${ck.km !== null ? ck.km.toLocaleString('it-IT') : '–'}</div><div class="t">Km attuali</div></div><div class="mini"><div class="v">${recs.length}</div><div class="t">Interventi</div></div><div class="mini"><div class="v">${w ? daysDiff(w.timestamp, new Date()) + ' gg' : '–'}</div><div class="t">Ultimo lavaggio</div></div><div class="mini"><div class="v">${cost ? eur(cost) : '–'}</div><div class="t">Costi registrati</div></div></div>
       ${[vh.modello && 'Modello: ' + vh.modello, vh.immatricolazione && 'Immatricolazione: ' + vh.immatricolazione, vh.telaio && 'Telaio: ' + vh.telaio, vh.note].filter(Boolean).length ? `<div class="small text-muted mb-3">${[vh.modello && 'Modello: <b>' + esc(vh.modello) + '</b>', vh.immatricolazione && 'Immatricolazione: <b>' + esc(vh.immatricolazione) + '</b>', vh.telaio && 'Telaio: <b>' + esc(vh.telaio) + '</b>', vh.note && esc(vh.note)].filter(Boolean).join(' · ')}</div>` : ''}
       ${open.length ? `<div class="sec-title">In corso</div>${open.map(t => `<div class="tk ${t.stato === 'in_officina' ? 'officina' : ''}" style="cursor:pointer" onclick="Scheda.open(${t.id})"><b>${esc(t.problema.slice(0, 140))}</b><div class="small text-muted">${esc(t.dataSegnalazione)} · ${t.stato === 'in_officina' ? 'in officina ' + esc(t.officina) : 'in attesa'}</div>${miniSteps(t)}</div>`).join('')}` : ''}
-      ${pl.length ? `<div class="sec-title">Manutenzione programmata</div><div class="d-flex flex-wrap gap-2 mb-2">${pl.map(({p, s}) => `<span class="pstat ${s.stato}" onclick="dettaglioPiano(${p.id})">${esc(p.nome)}<small>${PSTAT_L[s.stato]} · ${esc(pstatText(s))}</small></span>`).join('')}</div>` : ''}
       <div class="sec-title">Storico interventi (${recs.length})</div>
       <div class="tbl-wrap" style="max-height:45vh"><table class="tbl"><thead><tr><th>Data</th><th>Tipo</th><th>Problema</th><th>Officina</th><th>Intervento</th><th>Km</th></tr></thead><tbody>
       ${recs.map(r => `<tr class="clk" onclick="openRecord('${jsq(n)}',${r.id})"><td class="nowrap">${fmtD(recDate(r))}</td><td>${catPill(r.categoria)}</td><td class="cell-clip">${esc(r.problema)}</td><td>${esc(r.officina || '')}</td><td class="cell-clip text-success">${esc(r.intervento || '')}</td><td class="mono small">${esc(r.km || '')}</td></tr>`).join('') || '<tr><td colspan="6" class="text-center text-muted p-3">Nessun intervento</td></tr>'}
@@ -2453,8 +2234,8 @@ async function modificaCreditoTessera() {
 }
 
 /* =================== CALENDARIO =================== */
-const CAL = {m:new Date().getMonth(), y:new Date().getFullYear(), f:new Set(['segn', 'app', 'off', 'rit', 'ok', 'nota', 'lavp', 'scad'])};
-const CAL_TYPES = [['segn', 'Segnalazione', 'ce-segn'], ['app', 'Appuntamento', 'ce-app'], ['off', 'In officina', 'ce-off'], ['rit', 'Ritiro previsto', 'ce-rit'], ['ok', 'Concluso', 'ce-ok'], ['nota', 'Note', 'ce-nota'], ['scad', 'Scadenze manutenzione', 'ce-scad'], ['lav', 'Lavaggi', 'ce-lav'], ['lavp', 'Lavaggio periodico', 'ce-lavp']];
+const CAL = {m:new Date().getMonth(), y:new Date().getFullYear(), f:new Set(['segn', 'app', 'off', 'rit', 'ok', 'nota'])};
+const CAL_TYPES = [['segn', 'Segnalazione', 'ce-segn'], ['app', 'Appuntamento', 'ce-app'], ['off', 'In officina', 'ce-off'], ['rit', 'Ritiro previsto', 'ce-rit'], ['ok', 'Concluso', 'ce-ok'], ['nota', 'Note', 'ce-nota'], ['lav', 'Lavaggi', 'ce-lav']];
 function isWashRelated(r) { const p = (r.problema || '').toLowerCase(); return r.type === 'lavaggio' || p.includes('lavaggio') || p.includes('sanificazione'); }
 function buildCalIndex(y, m) {
   const idx = {}; const add = (iso, e) => { if (!iso) return; (idx[iso] = idx[iso] || []).push(e); };
@@ -2473,8 +2254,6 @@ function buildCalIndex(y, m) {
   Object.entries(DB.flotta).forEach(([vn, arr]) => (arr || []).forEach(r => { if (isWashRelated(r)) return; const iso = isoD(r.dataChiusura); if (inMonth(iso)) add(iso, {k:'ok', c:'ce-ok', h:`OK:${esc(short(vn))}`, go:`openRecord('${jsq(vn)}',${r.id})`, tip:`${r.problema} → ${r.intervento}`}); }));
   DB.notes.forEach(n => { if (inMonth(n.date)) add(n.date, {k:'nota', c:'ce-nota', h:`<i class="fas fa-sticky-note me-1"></i>${esc(n.text)}`, go:`apriGiorno('${n.date}')`, tip:n.text}); });
   DB.wash.forEach(w => { const iso = isoD(washDate(w)); if (inMonth(iso)) add(iso, {k:'lav', c:'ce-lav', h:`<i class="fas fa-shower"></i> ${esc(short(w.mezzo))}`, go:`App.go('lavaggi')`, tip:`${w.tipo} · ${w.operatore}${w.autolavaggio ? ' · ' + gtxt(w.gettoni) : ''}`}); });
-  DB.plans.filter(p => p.attivo !== false && vehNames().includes(p.mezzo)).forEach(p => { const s = planStatus(p); const iso = isoD(s.nextDate); if (inMonth(iso)) add(iso, {k:'scad', c:'ce-scad', h:`<i class="fas fa-calendar-check"></i> ${esc(short(p.mezzo))} ${esc(p.nome)}`, go:`dettaglioPiano(${p.id})`, tip:`Scadenza: ${p.nome}`}); });
-  if (SET().lavaggioPrimoLunedi) { for (let d = 1; d <= 7; d++) { const dd = new Date(y, m, d); if (dd.getDay() === 1) { add(isoD(dd), {k:'lavp', c:'ce-lavp', h:'<i class="fas fa-shower"></i> LAVAGGIO', go:`App.go('lavaggi')`, tip:'Lavaggio periodico (primo lunedì del mese)'}); break; } } }
   return idx;
 }
 function renderCalendario() {
@@ -2490,7 +2269,7 @@ function renderCalendario() {
   // prossimi 14 giorni
   const up = []; const now = dayStart(new Date());
   const idxNext = {...buildCalIndex(now.getFullYear(), now.getMonth())}; const n2 = new Date(now.getFullYear(), now.getMonth() + 1, 1); Object.assign(idxNext, buildCalIndex(n2.getFullYear(), n2.getMonth()));
-  for (let i = 0; i < 14; i++) { const d = new Date(now); d.setDate(d.getDate() + i); const iso = isoD(d); (idxNext[iso] || []).filter(e => ['app', 'rit', 'nota', 'scad'].includes(e.k)).forEach(e => up.push({iso, e})); }
+  for (let i = 0; i < 14; i++) { const d = new Date(now); d.setDate(d.getDate() + i); const iso = isoD(d); (idxNext[iso] || []).filter(e => ['app', 'rit', 'nota'].includes(e.k)).forEach(e => up.push({iso, e})); }
   el.innerHTML = `
     <div class="view-title"><h2><i class="far fa-calendar-alt text-primary me-2"></i>Planning manutenzioni</h2>
       <div class="actions"><button class="btn btn-sm btn-outline-secondary" onclick="calMove(-1)"><i class="fas fa-chevron-left"></i></button><button class="btn btn-sm btn-dark fw-bold" style="min-width:160px" onclick="CAL.m=new Date().getMonth();CAL.y=new Date().getFullYear();renderCalendario()">${MONTHS[m]} ${y}</button><button class="btn btn-sm btn-outline-secondary" onclick="calMove(1)"><i class="fas fa-chevron-right"></i></button></div></div>
@@ -2535,12 +2314,12 @@ const ADM_SECS = [
   ['Generale', [['panoramica', 'fa-gauge', 'Panoramica'], ['impostazioni', 'fa-sliders', 'Impostazioni']]],
   ['Anagrafiche', [['veicoli', 'fa-truck-medical', 'Veicoli'], ['operatori', 'fa-users', 'Operatori'], ['officine', 'fa-address-book', 'Officine / Rubrica'], ['categorie', 'fa-tags', 'Categorie e tipi']]],
   ['Email', [['gruppi', 'fa-users-rectangle', 'Gruppi destinatari'], ['modelli', 'fa-envelope-open-text', 'Modelli email']]],
-  ['Dati', [['segnalazioni', 'fa-clipboard-list', 'Segnalazioni attive'], ['piani', 'fa-calendar-check', 'Piani manutenzione'], ['cestino', 'fa-trash-restore', 'Cestino'], ['registro', 'fa-user-clock', 'Registro attività'], ['backup', 'fa-database', 'Backup e ripristino']]]
+  ['Dati', [['segnalazioni', 'fa-clipboard-list', 'Segnalazioni attive'], ['cestino', 'fa-trash-restore', 'Cestino'], ['registro', 'fa-user-clock', 'Registro attività'], ['backup', 'fa-database', 'Backup e ripristino']]]
 ];
 function renderAdmin() {
   const el = $('#view-admin');
   if (!Admin.isOn()) {
-    el.innerHTML = `<div class="login-box card-x"><div class="bd p-4"><div class="lk"><i class="fas fa-lock"></i></div><h4 class="fw-bold">Area Amministrazione</h4><p class="text-muted small">Gestione completa di veicoli, operatori, officine, email, piani di manutenzione, dati e backup.</p>
+    el.innerHTML = `<div class="login-box card-x"><div class="bd p-4"><div class="lk"><i class="fas fa-lock"></i></div><h4 class="fw-bold">Area Amministrazione</h4><p class="text-muted small">Gestione completa di veicoli, operatori, officine, email, dati e backup.</p>
       <input type="password" class="form-control form-control-lg text-center fw-bold mb-2" id="adm-login" placeholder="Password" autocomplete="current-password"><button class="btn btn-danger w-100 fw-bold py-2" id="adm-go"><i class="fas fa-unlock me-1"></i>Entra</button>
       </div></div>`;
     const go = () => { if (Admin.login(v('adm-login'))) { toast('Benvenuto nell\'area Admin', 'ok'); renderAdmin(); } else { toast('Password errata', 'err'); $('#adm-login').select(); } };
@@ -2551,7 +2330,7 @@ function renderAdmin() {
   el.innerHTML = `<div class="view-title"><h2><i class="fas fa-user-shield text-danger me-2"></i>Amministrazione</h2><span class="sub">Sessione attiva · scade dopo ${SET().sessioneAdminMin} min di inattività</span><div class="actions"><button class="btn btn-sm btn-outline-danger" onclick="Admin.logout();renderAdmin()"><i class="fas fa-sign-out-alt me-1"></i>Esci da Admin</button></div></div>
     <div class="admin-wrap"><nav class="admin-side">${ADM_SECS.map(([g, items]) => `<div class="grp">${g}</div>${items.map(([k, i, l]) => `<button class="${ADM.sec === k ? 'active' : ''}" onclick="ADM.sec='${k}';renderAdmin()"><i class="fas ${i}"></i>${l}</button>`).join('')}`).join('')}</nav><div id="adm-body"></div></div>`;
   const body = $('#adm-body');
-  ({panoramica:admPanoramica, impostazioni:admImpostazioni, veicoli:admVeicoli, operatori:admOperatori, officine:admOfficine, categorie:admCategorie, gruppi:admGruppi, modelli:admModelli, segnalazioni:admSegnalazioni, piani:admPiani, cestino:admCestino, registro:admRegistro, backup:admBackup}[ADM.sec] || admPanoramica)(body);
+  ({panoramica:admPanoramica, impostazioni:admImpostazioni, veicoli:admVeicoli, operatori:admOperatori, officine:admOfficine, categorie:admCategorie, gruppi:admGruppi, modelli:admModelli, segnalazioni:admSegnalazioni, cestino:admCestino, registro:admRegistro, backup:admBackup}[ADM.sec] || admPanoramica)(body);
 }
 const card = (title, ic, inner, right = '') => `<div class="card-x"><div class="hd"><span class="ic ic-blue"><i class="fas ${ic}"></i></span>${title}<span class="right">${right}</span></div><div class="bd">${inner}</div></div>`;
 
@@ -2561,7 +2340,7 @@ function admPanoramica(b) {
   b.innerHTML = card('Stato del sistema', 'fa-gauge', `<div class="minis mb-3">
       <div class="mini"><div class="v">${vehicles().length}</div><div class="t">Veicoli attivi</div></div><div class="mini"><div class="v">${DB.tickets.length}</div><div class="t">Segnalazioni aperte</div></div>
       <div class="mini"><div class="v">${nRec}</div><div class="t">Interventi storico</div></div><div class="mini"><div class="v">${DB.wash.length}</div><div class="t">Lavaggi</div></div>
-      <div class="mini"><div class="v">${DB.plans.length}</div><div class="t">Piani manutenzione</div></div><div class="mini"><div class="v">${DB.trash.length}</div><div class="t">Nel cestino</div></div>
+      <div class="mini"><div class="v">${DB.trash.length}</div><div class="t">Nel cestino</div></div>
       <div class="mini"><div class="v">${DB.log.length}</div><div class="t">Operazioni registrate</div></div><div class="mini"><div class="v">${(size / 1024).toFixed(0)} KB</div><div class="t">Dati totali</div></div></div>
     <div class="kv"><div>Versione</div><div>${APP_VERSION}${TEST_MODE ? ' <span class="pill pill-amber">modalità prova</span>' : ''}</div><div>Cloud</div><div>${esc(Store.statusMsg)}</div><div>Dispositivo</div><div class="mono">${esc(device())}</div><div>Backup cloud</div><div>${(CFG().backupIndex || []).length ? 'ultimo ' + fmtD(CFG().backupIndex[0]) + ` (${CFG().backupIndex.length} conservati)` : 'nessuno ancora'}</div></div>`)
     + card('Sicurezza', 'fa-shield-halved', `<p class="small mb-1">La password protegge l'area admin, la modifica/eliminazione dello storico e l'eliminazione dei lavaggi. Nessun dato viene cancellato davvero: ogni eliminazione finisce nel <a href="#" onclick="ADM.sec='cestino';renderAdmin();return false">cestino</a>.</p><p class="small text-muted mb-0">Nota: è una protezione dell'interfaccia (l'app gira nel browser); per una sicurezza piena andrebbero configurate le regole di accesso di Firebase.</p>`);
@@ -2576,7 +2355,7 @@ function admImpostazioni(b) {
       <div class="col-md-3"><label class="lbl">Sessione admin (minuti)</label><input type="number" class="form-control" id="st-sess" value="${s.sessioneAdminMin}"></div>
       <div class="col-md-3"><label class="lbl">Revisione modulo cartaceo</label><input class="form-control" id="st-rev" value="${escA(s.revisioneModulo)}"></div>
       <div class="col-md-6"><label class="lbl">Programma email preferito</label><select class="form-select" id="st-mail"><option value="mailto" ${s.emailClient === 'mailto' ? 'selected' : ''}>Programma email del PC (Outlook/Mail)</option><option value="gmail" ${s.emailClient === 'gmail' ? 'selected' : ''}>Gmail (evidenziato)</option></select></div>
-      <div class="col-12">${[['st-avv', 'avvisiAvvio', 'Mostra la bacheca avvisi all\'apertura'], ['st-suono', 'suono', 'Suono per i ritiri di oggi'], ['st-lunedi', 'lavaggioPrimoLunedi', 'Promemoria lavaggio il primo lunedì del mese'], ['st-json', 'backupJsonSegnalazione', 'Scarica un backup JSON ad ogni nuova segnalazione (come v15)']].map(([id, k, l]) => `<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="${id}" ${s[k] ? 'checked' : ''}><label class="form-check-label" for="${id}">${l}</label></div>`).join('')}</div>
+      <div class="col-12">${[['st-avv', 'avvisiAvvio', 'Mostra la bacheca avvisi all\'apertura'], ['st-suono', 'suono', 'Suono per i ritiri di oggi'], ['st-json', 'backupJsonSegnalazione', 'Scarica un backup JSON ad ogni nuova segnalazione (come v15)']].map(([id, k, l]) => `<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="${id}" ${s[k] ? 'checked' : ''}><label class="form-check-label" for="${id}">${l}</label></div>`).join('')}</div>
       <div class="col-12"><button class="btn btn-primary fw-bold" id="st-save"><i class="fas fa-save me-1"></i>Salva impostazioni</button></div></div>`)
     + card('Tessera autolavaggio (gettoni)', 'fa-ticket', `<div class="row g-3">
       <div class="col-md-6"><label class="lbl">Nome tessera</label><input class="form-control" id="tx-nome" value="${escA(s.tessera.nome)}"></div>
@@ -2590,7 +2369,7 @@ function admImpostazioni(b) {
   $('#st-save').onclick = () => {
     const old = clone(s);
     Object.assign(s, {nomeEnte:v('st-ente'), titolo:v('st-tit'), sogliaLavaggio:num(v('st-lav')) || 30, sogliaPreventivo:num(v('st-prev')) || 2600, sessioneAdminMin:num(v('st-sess')) || 30, revisioneModulo:v('st-rev'), emailClient:v('st-mail'),
-      avvisiAvvio:v('st-avv'), suono:v('st-suono'), lavaggioPrimoLunedi:v('st-lunedi'), backupJsonSegnalazione:v('st-json')});
+      avvisiAvvio:v('st-avv'), suono:v('st-suono'), backupJsonSegnalazione:v('st-json')});
     const ch = Object.keys(s).filter(k => k !== 'passwordHash' && String(s[k]) !== String(old[k])).map(k => `${k}: ${old[k]} → ${s[k]}`);
     if (ch.length) logA('Admin', 'Impostazioni modificate: ' + ch.join('; '));
     Store.save('config'); toast('Impostazioni salvate', 'ok');
@@ -2628,8 +2407,7 @@ function admVeicoli(b) {
     const n = v('nv-nome'); if (!n) return; if (CFG().veicoli.some(x => normKey(x.nome) === normKey(n))) { toast('Esiste già', 'warn'); return; }
     CFG().veicoli.push({nome:n, targa:v('nv-targa'), tipo:v('nv-tipo'), attivo:true, modello:'', telaio:'', immatricolazione:'', note:''});
     DB.flotta[n] = DB.flotta[n] || [];
-    CFG().pianiModello.forEach(tpl => { if (!tpl.tipi || tpl.tipi.includes(v('nv-tipo'))) DB.plans.push(planFromTemplate(tpl, n)); });
-    logA('Admin', `Nuovo veicolo aggiunto: ${n} (${v('nv-tipo')})`); Store.save('config', 'flotta', 'plans'); renderAdmin();
+    logA('Admin', `Nuovo veicolo aggiunto: ${n} (${v('nv-tipo')})`); Store.save('config', 'flotta'); renderAdmin();
   };
 }
 function admOperatori(b) {
@@ -2689,7 +2467,7 @@ function admGruppi(b) {
 function admModelli(b) {
   const T = CFG().templates; if (!T[ADM.tpl]) ADM.tpl = Object.keys(T)[0]; const t = T[ADM.tpl];
   const sample = {mezzo:'Falco 29', targa:targa('Falco 29'), km:'57580', operatore:who(), data:nowTS(), categoria:'Meccanica', priorita:'ALTA', fermo:'', problema:'Spia freni accesa', officina:'Autoplanet', dataApp:fmtD(new Date()), oraApp:'08:30', noteApp:'', noteOfficina:'08/10/2026 10:00: In attesa pezzo', dataRitiro:'10/10/2026', importo:eur(1850), soglia:eur(SET().sogliaPreventivo), intervento:'Sostituite pastiglie anteriori', dataNota:fmtD(new Date()), testo:'Visita tecnici Ferno', elenco:'- Falco 28 · Tagliando: SCADUTA', gruppiNomi:'Autisti Soccorritori'};
-  b.innerHTML = `<div class="row g-3"><div class="col-lg-4"><div class="card-x"><div class="hd"><span class="ic ic-green"><i class="fas fa-envelope"></i></span>Modelli</div><div class="bd p0">${Object.entries(T).map(([k, x]) => `<div class="px-3 py-2 border-bottom ${k === ADM.tpl ? 'bg-light' : ''}" style="cursor:pointer" onclick="ADM.tpl='${k}';renderAdmin()"><b class="${k === ADM.tpl ? 'text-primary' : ''}">${esc(x.nome)}</b><div class="small text-muted">${esc(x.quando || '')}</div></div>`).join('')}</div></div></div>
+  b.innerHTML = `<div class="row g-3"><div class="col-lg-4"><div class="card-x"><div class="hd"><span class="ic ic-green"><i class="fas fa-envelope"></i></span>Modelli</div><div class="bd p0">${Object.entries(T).filter(([k]) => k !== 'scadenza').map(([k, x]) => `<div class="px-3 py-2 border-bottom ${k === ADM.tpl ? 'bg-light' : ''}" style="cursor:pointer" onclick="ADM.tpl='${k}';renderAdmin()"><b class="${k === ADM.tpl ? 'text-primary' : ''}">${esc(x.nome)}</b><div class="small text-muted">${esc(x.quando || '')}</div></div>`).join('')}</div></div></div>
     <div class="col-lg-8">${card(esc(t.nome), 'fa-pen', `<div class="row g-2"><div class="col-12"><span class="lbl">Destinatari predefiniti</span><div class="chips" id="tp-g">${(CFG().gruppiEmail || []).map(g => `<span class="chip ${(t.gruppi || []).includes(g.id) ? 'on' : ''}" data-g="${g.id}">${esc(g.nome)}</span>`).join('')}</div></div>
       <div class="col-12"><label class="lbl">CC fisso</label><input class="form-control mono small" id="tp-cc" value="${escA(t.cc || '')}"></div>
       <div class="col-12"><label class="lbl">Oggetto</label><input class="form-control fw-bold" id="tp-o" value="${escA(t.oggetto)}"></div>
@@ -2709,14 +2487,6 @@ function admModelli(b) {
 function admSegnalazioni(b) {
   b.innerHTML = card(`Segnalazioni attive (${DB.tickets.length})`, 'fa-clipboard-list', DB.tickets.length ? `<table class="tbl"><thead><tr><th>Veicolo</th><th>Aperta</th><th>Stato</th><th>Problema</th><th>Operatori</th><th></th></tr></thead><tbody>${DB.tickets.map(t => `<tr><td class="fw-bold">${esc(t.mezzo)}</td><td class="small nowrap">${esc(t.dataSegnalazione)}</td><td><select class="form-select form-select-sm" data-ts="${t.id}"><option value="segnalato" ${t.stato === 'segnalato' ? 'selected' : ''}>In attesa</option><option value="in_officina" ${t.stato === 'in_officina' ? 'selected' : ''}>In officina</option></select></td><td class="cell-clip small">${esc(t.problema)}</td><td class="small">${esc([t.operatoreSegnalazione, t.operatoreConsegna].filter(Boolean).join(', '))}</td><td class="nowrap"><button class="btn btn-sm btn-outline-primary" onclick="Scheda.open(${t.id})"><i class="fas fa-folder-open"></i></button> <button class="btn btn-sm btn-outline-danger" onclick="eliminaTicket(${t.id})"><i class="fas fa-trash"></i></button></td></tr>`).join('')}</tbody></table>` : '<div class="empty"><i class="fas fa-check-circle text-success"></i>Nessuna segnalazione attiva</div>');
   $$('[data-ts]', b).forEach(s => s.onchange = () => { const t = findTicket(+s.dataset.ts); const old = t.stato; t.stato = s.value; if (s.value === 'in_officina' && !t.dataIngresso) t.dataIngresso = nowTS(); addEv(t, 'stato', `Stato cambiato da admin: ${old} → ${s.value}`); logA('Admin', `${t.mezzo}: stato segnalazione ${old} → ${s.value}`, {tipo:'ticket', id:t.id}); Store.save('tickets'); });
-}
-function admPiani(b) {
-  b.innerHTML = card('Piani di manutenzione per veicolo', 'fa-calendar-check', `<div class="d-flex gap-2 mb-3 flex-wrap"><button class="btn btn-dark btn-sm" onclick="modalPiano()"><i class="fas fa-plus me-1"></i>Nuovo piano</button><button class="btn btn-outline-primary btn-sm" id="pl-apply"><i class="fas fa-magic me-1"></i>Aggiungi piani predefiniti mancanti</button></div>
-    <table class="tbl"><thead><tr><th>Veicolo</th><th>Piano</th><th>Intervallo</th><th>Stato</th><th>Attivo</th><th></th></tr></thead><tbody>
-    ${DB.plans.slice().sort((a, b2) => a.mezzo.localeCompare(b2.mezzo) || a.nome.localeCompare(b2.nome)).map(p => { const s = planStatus(p); return `<tr><td class="fw-bold">${esc(p.mezzo)}</td><td>${esc(p.nome)}</td><td class="small">${[p.km && (+p.km).toLocaleString('it-IT') + ' km', p.mesi && p.mesi + ' mesi', (p.dateFisse || []).length && p.dateFisse.map(d => d.split('-').reverse().join('/')).join(', ')].filter(Boolean).join(' · ')}</td><td><span class="pstat ${s.stato}" onclick="dettaglioPiano(${p.id})">${PSTAT_L[s.stato]}<small>${esc(pstatText(s))}</small></span></td><td>${p.attivo !== false ? '<i class="fas fa-check text-success"></i>' : '<i class="fas fa-times text-muted"></i>'}</td><td><button class="btn btn-sm btn-outline-secondary" onclick="modalPiano(${p.id})"><i class="fas fa-cog"></i></button></td></tr>`; }).join('')}</tbody></table>`)
-    + card('Modelli predefiniti', 'fa-copy', `<p class="small text-muted mb-2">Usati per creare i piani dei veicoli nuovi. Modificabili qui sotto in formato testo avanzato (JSON) — solo se sai cosa stai facendo.</p><textarea class="form-control mono small" rows="10" id="pl-json">${esc(JSON.stringify(CFG().pianiModello, null, 1))}</textarea><button class="btn btn-sm btn-outline-primary mt-2" id="pl-js">Salva modelli</button>`);
-  $('#pl-apply').onclick = () => { let n = 0; vehicles().forEach(vh => CFG().pianiModello.forEach(tpl => { if ((!tpl.tipi || tpl.tipi.includes(vh.tipo)) && !DB.plans.some(p => p.mezzo === vh.nome && p.codice === tpl.codice)) { DB.plans.push(planFromTemplate(tpl, vh.nome)); n++; } })); logA('Manutenzione', `Aggiunti ${n} piani predefiniti mancanti`); Store.save('plans'); toast(`${n} piani aggiunti`, 'ok'); renderAdmin(); };
-  $('#pl-js').onclick = () => { try { const x = JSON.parse($('#pl-json').value); if (!Array.isArray(x)) throw new Error('deve essere un elenco'); CFG().pianiModello = x; logA('Admin', 'Modelli piani manutenzione modificati'); Store.save('config'); toast('Salvato', 'ok'); } catch (e) { toast('JSON non valido: ' + esc(e.message), 'err'); } };
 }
 function trashLabel(t) { const d = t.data || {}; if (t.tipo === 'ricarica tessera') return `Ricarica ${eur(d.importo)}${d.bonus ? ' + bonus ' + eur(d.bonus) : ''} del ${d.data} · ${d.operatore}`; return d.problema || d.text || d.nome || (d.tipo && d.mezzo ? `${d.tipo} ${d.mezzo} ${d.data}` : '') || JSON.stringify(d).slice(0, 80); }
 function admCestino(b) {
@@ -2812,10 +2582,9 @@ async function applyImport(d, merge, label) {
    ===================================================================== */
 const PRIO_ORD = {urgente:0, alta:1, normale:2, bassa:3};
 
-function dashVehCard(vh, st, due, soglia) {
+function dashVehCard(vh, st, soglia) {
   const ck = currentKm(vh.nome), a = washAge(vh.nome);
   const alerts = [
-    ...due.filter(x => x.p.mezzo === vh.nome).map(x => `<span class="pill ${x.s.stato === 'over' ? 'pill-red' : 'pill-amber'}" title="${escA(x.p.nome + ': ' + pstatText(x.s))}"><i class="fas fa-calendar-check"></i>${esc(x.p.nome.split(' (')[0].split(' / ')[0].replace('Montaggio ', '').replace('Revisione vano sanitario', 'Vano sanitario'))}</span>`),
     ...(a === null || a > soglia ? ['<span class="pill pill-cyan"><i class="fas fa-shower"></i>Lavaggio</span>'] : [])
   ];
   return `<div class="vcard ${vehClass(vh.nome)} is-${st.k}" onclick="apriStorico('${jsq(vh.nome)}')">
@@ -2854,10 +2623,10 @@ function renderDashboard() {
   const el = $('#view-dashboard');
   const vs = vehicles(); const states = vs.map(vh => vehState(vh.nome));
   const att = DB.tickets.filter(t => t.stato === 'segnalato'), off = DB.tickets.filter(t => t.stato === 'in_officina');
-  const due = duePlans(); const soglia = SET().sogliaLavaggio;
+  const soglia = SET().sogliaLavaggio;
   const dirty = vs.filter(vh => { const a = washAge(vh.nome); return a === null || a > soglia; });
   const nOp = states.filter(s => s.k === 'operativa').length;
-  const nAvv = att.length + off.filter(t => t.dataStimataConsegna && t.dataStimataConsegna <= todayISO()).length + due.filter(x => x.s.stato === 'over').length;
+  const nAvv = att.length + off.filter(t => t.dataStimataConsegna && t.dataStimataConsegna <= todayISO()).length;
   const sortT = arr => arr.slice().sort((a, b) => (b.fermo - a.fermo) || (PRIO_ORD[a.priorita || 'normale'] - PRIO_ORD[b.priorita || 'normale']) || a.id - b.id);
   const agenda = dashAgenda(); const td = todayISO();
 
@@ -2877,7 +2646,7 @@ function renderDashboard() {
 
     <div class="card-x"><div class="hd"><span class="ic ic-blue"><i class="fas fa-truck-medical"></i></span>Stato flotta
       <span class="right"><span class="pill pill-green">${nOp}/${vs.length} operativi</span>${att.length ? `<span class="pill pill-amber">${att.length} in attesa</span>` : ''}${off.length ? `<span class="pill pill-red">${off.length} in officina</span>` : ''}</span></div>
-      <div class="bd"><div class="fleet mb-0">${vs.map((vh, i) => dashVehCard(vh, states[i], due, soglia)).join('')}</div></div></div>
+      <div class="bd"><div class="fleet mb-0">${vs.map((vh, i) => dashVehCard(vh, states[i], soglia)).join('')}</div></div></div>
 
     <div class="row g-3">
       <div class="col-lg-8">
@@ -2891,11 +2660,10 @@ function renderDashboard() {
         <div class="card-x"><div class="hd"><span class="ic ic-violet"><i class="far fa-calendar-alt"></i></span>Prossimi 7 giorni<span class="right"><button class="btn btn-sm btn-link p-0" onclick="App.go('calendario')">calendario</button></span></div>
           <div class="bd p0">${agenda.length ? agenda.map(e => { const d = parseDate(e.d); return `<div class="ag-i ${e.c}" onclick="${e.go}"><div class="ag-d"><b>${d.getDate()}</b><small>${MONTHS[d.getMonth()].slice(0, 3)}</small></div><div class="min-w-0"><div class="small text-muted">${relDays(e.d)}${e.h ? ' · ore ' + esc(e.h) : ''}</div><div class="ag-x"><i class="fas ${e.ic} me-1"></i>${e.x}</div></div></div>`; }).join('') : '<div class="empty py-4"><i class="far fa-calendar-check"></i>Niente in programma</div>'}
             <div class="p-2 border-top text-center"><button class="btn btn-sm btn-link" onclick="apriGiorno('${td}')"><i class="fas fa-plus me-1"></i>Aggiungi una nota</button></div></div></div>
-        <div class="card-x"><div class="hd"><span class="ic ic-green"><i class="fas fa-list-check"></i></span>Da fare<span class="right"><button class="btn btn-sm btn-link p-0" onclick="App.go('manutenzioni')">tutto</button></span></div>
-          <div class="bd p0">${due.slice(0, 5).map(({p, s}) => `<div class="ag-i" onclick="dettaglioPiano(${p.id})"><span class="pstat ${s.stato} ag-st">${PSTAT_L[s.stato]}</span><div class="min-w-0"><div class="ag-x"><b>${esc(p.mezzo)}</b> · ${esc(p.nome)}</div><div class="small text-muted">${esc(pstatText(s))}</div></div></div>`).join('')}
-            ${dirty.length ? `<div class="ag-i" onclick="App.go('lavaggi')"><span class="pstat due ag-st">Lavaggio</span><div class="min-w-0"><div class="ag-x">${dirty.map(vh => `<b>${esc(vh.nome)}</b>`).join(', ')}</div><div class="small text-muted">oltre ${soglia} giorni dall'ultimo lavaggio</div></div></div>` : ''}
+        <div class="card-x"><div class="hd"><span class="ic ic-green"><i class="fas fa-list-check"></i></span>Da fare</div>
+          <div class="bd p0">${dirty.length ? `<div class="ag-i" onclick="App.go('lavaggi')"><span class="pstat due ag-st">Lavaggio</span><div class="min-w-0"><div class="ag-x">${dirty.map(vh => `<b>${esc(vh.nome)}</b>`).join(', ')}</div><div class="small text-muted">oltre ${soglia} giorni dall'ultimo lavaggio</div></div></div>` : ''}
             ${creditoBasso() ? `<div class="ag-i" onclick="App.go('lavaggi')"><span class="pstat over ag-st">Tessera</span><div class="min-w-0"><div class="ag-x"><b>${esc(TCFG().nome)}</b>: credito ${eur(creditoTessera())}</div><div class="small text-muted">da ricaricare</div></div></div>` : ''}
-            ${!due.length && !dirty.length && !creditoBasso() ? '<div class="empty py-4"><i class="fas fa-check"></i>Tutto in regola</div>' : ''}${due.length > 5 ? `<div class="p-2 text-center small"><a href="#" onclick="App.go('manutenzioni');return false">altre ${due.length - 5}…</a></div>` : ''}</div></div>
+            ${!dirty.length && !creditoBasso() ? '<div class="empty py-4"><i class="fas fa-check"></i>Tutto in regola</div>' : ''}</div></div>
       </div>
     </div>`;
 }
@@ -2907,7 +2675,7 @@ function renderDashboard() {
    ===================================================================== */
 const VIEWS = [
   ['dashboard', 'fa-gauge-high', 'Bacheca'], ['calendario', 'fa-calendar-alt', 'Calendario'], ['storico', 'fa-history', 'Storico'],
-  ['manutenzioni', 'fa-calendar-check', 'Manutenzioni'], ['lavaggi', 'fa-shower', 'Lavaggi'], ['rubrica', 'fa-address-book', 'Rubrica'],
+  ['lavaggi', 'fa-shower', 'Lavaggi'], ['rubrica', 'fa-address-book', 'Rubrica'],
   ['guida', 'fa-book', 'Guida'], ['admin', 'fa-user-shield', 'Admin']
 ];
 const App = {
@@ -2931,7 +2699,7 @@ const App = {
     const sec = $('#view-' + this.view); if (!sec) return;
     const a = document.activeElement;
     if (!force && a && sec.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox') return;   // non disturbare chi sta scrivendo
-    ({dashboard:renderDashboard, calendario:renderCalendario, storico:renderStorico, manutenzioni:renderManutenzioni, lavaggi:renderLavaggi, rubrica:renderRubrica, guida:renderGuida, admin:renderAdmin})[this.view]();
+    ({dashboard:renderDashboard, calendario:renderCalendario, storico:renderStorico, lavaggi:renderLavaggi, rubrica:renderRubrica, guida:renderGuida, admin:renderAdmin})[this.view]();
   },
   refresh() {
     cancelAnimationFrame(this._raf);
@@ -2946,12 +2714,11 @@ const App = {
   renderBadges() {
     const set = (k, n, cls = '') => { const b = $('#nb-' + k); if (!b) return; b.textContent = n; b.className = 'nbadge ' + cls + (n ? '' : ' d-none'); };
     set('dashboard', DB.tickets.length, 'amber');
-    set('manutenzioni', duePlans().filter(x => x.s.stato === 'over').length);
     set('lavaggi', vehicles().filter(vh => { const a = washAge(vh.nome); return a === null || a > SET().sogliaLavaggio; }).length);
   },
   onDataReady() {
     if (this.ready) return; this.ready = true;
-    seedV15IfEmpty(); generatePlans(); Backup.local(); syncAutistiTurni();
+    seedV15IfEmpty(); Backup.local(); syncAutistiTurni();
     this.refresh();
     const next = () => { if (SET().avvisiAvvio) setTimeout(() => checkAvvisi(false), 300); };
     next();
@@ -2966,7 +2733,6 @@ function checkAvvisi(force) {
   DB.tickets.filter(t => t.stato === 'in_officina' && t.dataStimataConsegna && (t.dataStimataConsegna === td || t.dataStimataConsegna === tm)).forEach(t => { const o = t.dataStimataConsegna === td; if (o) beep = true; items.push({g:'Appuntamenti e ritiri', c:o ? 'ab-ritiro' : 'ab-domani', h:`${o ? '<span class="badge bg-dark text-warning">RITIRO OGGI</span>' : '<span class="badge bg-success">RITIRO DOMANI</span>'} <b>${esc(t.mezzo)}</b> da ${esc(t.officina)}${t.dataStimataConsegnaOra ? ' ore ' + esc(t.dataStimataConsegnaOra) : ''}`, go:`Scheda.open(${t.id},4)`}); });
   DB.tickets.filter(t => t.stato === 'in_officina' && t.dataStimataConsegna && t.dataStimataConsegna < td).forEach(t => items.push({g:'Appuntamenti e ritiri', c:'ab-guasto', h:`<span class="badge bg-danger">RITIRO IN RITARDO</span> <b>${esc(t.mezzo)}</b> da ${esc(t.officina)} (previsto ${fmtD(t.dataStimataConsegna)})`, go:`Scheda.open(${t.id},3)`}));
   DB.tickets.filter(t => t.stato === 'segnalato').forEach(t => items.push({g:'Guasti segnalati', c:'ab-guasto', h:`<div class="d-flex justify-content-between"><b class="text-danger"><i class="fas fa-exclamation-circle me-1"></i>${esc(t.mezzo)}${t.fermo ? ' · FERMO' : ''}</b><span class="small text-muted">${esc(t.dataSegnalazione)}</span></div><div class="small text-muted"><i class="fas fa-user me-1"></i>${esc(t.operatoreSegnalazione || 'N/D')}</div><div>${esc(t.problema)}</div>`, go:`Scheda.open(${t.id})`}));
-  duePlans().forEach(({p, s}) => items.push({g:'Manutenzione programmata', c:'ab-scad', h:`<span class="pstat ${s.stato}" style="min-width:auto;padding:2px 8px">${PSTAT_L[s.stato]}</span> <b>${esc(p.mezzo)}</b> · ${esc(p.nome)} <span class="small text-muted">${esc(pstatText(s))}</span>`, go:`dettaglioPiano(${p.id})`}));
   vehicles().forEach(vh => { const a = washAge(vh.nome); if (a === null || a > SET().sogliaLavaggio) items.push({g:'Lavaggi', c:'ab-lav', h:`<i class="fas fa-shower me-1 text-info"></i><b>${esc(vh.nome)}</b>: ${a === null ? 'nessun lavaggio registrato' : 'ultimo lavaggio ' + a + ' giorni fa'}`, go:`modalLavaggio('${jsq(vh.nome)}')`}); });
   DB.notes.filter(n => n.date === td).forEach(n => items.push({g:'Note di oggi', c:'ab-nota', h:`<i class="fas fa-sticky-note me-1"></i>${esc(n.text)}`, go:`apriGiorno('${td}')`}));
   const crit = items.filter(i => i.g !== 'Lavaggi' && i.g !== 'Note di oggi').length;
@@ -3004,11 +2770,10 @@ function renderGuida() {
     <h4><i class="fas fa-shoe-prints me-2"></i>2. I 5 passi della riparazione</h4><p>Ogni segnalazione ha una <b>Scheda intervento</b> che segue il modulo cartaceo:</p>
     <ol><li><b>Segnalazione</b> — riscontro del guasto.</li><li><b>Appuntamento</b> — officina, data, ora (tasti rapidi per le officine), file calendario .ics, email all'Economato.</li><li><b>Email / Preventivo</b> — invio email informativa, importo del preventivo; oltre ${eur(SET().sogliaPreventivo)} va registrata l'autorizzazione.</li><li><b>In officina</b> — chi porta il mezzo, data prevista di ritiro, note dell'officina.</li><li><b>Ritiro</b> — intervento eseguito, km, costo, n. fattura: l'intervento passa allo storico e il mezzo torna operativo.</li></ol>
     <p>Il <b>Diario</b> a destra della scheda raccoglie ogni passo con data e nome. Se il guasto si risolve senza officina usa <b>Risolto senza officina</b>.</p>
-    <h4><i class="fas fa-calendar-check me-2"></i>3. Manutenzione programmata</h4><p>Per ogni veicolo ci sono piani (tagliando, revisione, gomme invernali/estive, vano sanitario, estintore) con <b>checklist</b> dei passi. L'app riconosce le esecuzioni già presenti nello storico. Stati: <span class="pstat ok" style="min-width:auto">In regola</span> <span class="pstat due" style="min-width:auto">In scadenza</span> <span class="pstat over" style="min-width:auto">Scaduta</span>. Aggiorna i km con il pulsante <b>Km</b> per avere le scadenze chilometriche precise.</p>
-    <h4><i class="fas fa-history me-2"></i>4. Storico</h4><p>Filtri per veicolo, tipo, categoria, officina, anno e testo; report stampabile, PDF ed Excel; statistiche. Clicca un intervento per vedere tutti i passi, il diario e lo <b>storico delle modifiche</b> (chi ha cambiato cosa).</p>
-    <h4><i class="fas fa-lock me-2"></i>5. Password e Admin</h4><div class="alert alert-warning"><b>Password:</b> <code>ambulanza</code> (modificabile in Admin → Impostazioni). Serve per l'area Admin, per modificare/eliminare lo storico e i lavaggi.</div><p>Nell'<b>area Admin</b> gestisci veicoli, operatori, officine, categorie, gruppi email, modelli email (oggetto e testo con campi automatici), piani di manutenzione, segnalazioni, cestino, registro attività, backup.</p>
-    <h4><i class="fas fa-trash-restore me-2"></i>6. Nessun dato si perde</h4><p>Ogni eliminazione va nel <b>cestino</b> (Admin) e si può ripristinare. Ogni giorno viene fatta una copia di sicurezza automatica nel cloud e nel browser.</p>
-    <h4><i class="fas fa-shower me-2"></i>7. Lavaggi e tessera autolavaggio</h4><p>Pulsante <b>Lavaggio</b>. Icona rossa sulla card del mezzo = non lavato da più di ${SET().sogliaLavaggio} giorni.</p><p>Se il mezzo è stato lavato all'<b>autolavaggio</b>, l'app chiede quanti <b>gettoni</b> sono stati usati (1 gettone = ${eur(valGettone())}) e li scala dal credito della tessera. Nella pagina <b>Lavaggi</b> trovi la tessera virtuale con il credito attuale e i movimenti.</p><p><b>Ricarica tessera</b>: indica chi ha caricato e l'importo; il bonus dell'autolavaggio (${esc(bonusTxt())}) viene calcolato in automatico. Subito dopo si apre il <b>report</b> con tutti i lavaggi fatti dall'ultima ricarica: lo puoi scaricare in PDF, stampare o inviare all'Economato (il PDF viene scaricato e l'email preparata, va solo allegato). I report delle ricariche precedenti restano consultabili nella tabella Ricariche.</p><p>Il credito si può correggere solo con la password admin (matita sulla tessera); ogni correzione viene registrata e compare nel report successivo. Valore del gettone, bonus e soglia di credito basso si impostano in Admin → Impostazioni.</p></div></div>`;
+    <h4><i class="fas fa-history me-2"></i>3. Storico</h4><p>Filtri per veicolo, tipo, categoria, officina, anno e testo; report stampabile, PDF ed Excel; statistiche. Clicca un intervento per vedere tutti i passi, il diario e lo <b>storico delle modifiche</b> (chi ha cambiato cosa).</p>
+    <h4><i class="fas fa-lock me-2"></i>4. Password e Admin</h4><div class="alert alert-warning"><b>Password:</b> <code>ambulanza</code> (modificabile in Admin → Impostazioni). Serve per l'area Admin, per modificare/eliminare lo storico e i lavaggi.</div><p>Nell'<b>area Admin</b> gestisci veicoli, operatori, officine, categorie, gruppi email, modelli email (oggetto e testo con campi automatici), segnalazioni, cestino, registro attività, backup.</p>
+    <h4><i class="fas fa-trash-restore me-2"></i>5. Nessun dato si perde</h4><p>Ogni eliminazione va nel <b>cestino</b> (Admin) e si può ripristinare. Ogni giorno viene fatta una copia di sicurezza automatica nel cloud e nel browser.</p>
+    <h4><i class="fas fa-shower me-2"></i>6. Lavaggi e tessera autolavaggio</h4><p>Pulsante <b>Lavaggio</b>. Icona rossa sulla card del mezzo = non lavato da più di ${SET().sogliaLavaggio} giorni.</p><p>Se il mezzo è stato lavato all'<b>autolavaggio</b>, l'app chiede quanti <b>gettoni</b> sono stati usati (1 gettone = ${eur(valGettone())}) e li scala dal credito della tessera. Nella pagina <b>Lavaggi</b> trovi la tessera virtuale con il credito attuale e i movimenti.</p><p><b>Ricarica tessera</b>: indica chi ha caricato e l'importo; il bonus dell'autolavaggio (${esc(bonusTxt())}) viene calcolato in automatico. Subito dopo si apre il <b>report</b> con tutti i lavaggi fatti dall'ultima ricarica: lo puoi scaricare in PDF, stampare o inviare all'Economato (il PDF viene scaricato e l'email preparata, va solo allegato). I report delle ricariche precedenti restano consultabili nella tabella Ricariche.</p><p>Il credito si può correggere solo con la password admin (matita sulla tessera); ogni correzione viene registrata e compare nel report successivo. Valore del gettone, bonus e soglia di credito basso si impostano in Admin → Impostazioni.</p></div></div>`;
 }
 
 /* =================== DATI STORICI INIZIALI (solo se il database è vuoto) =================== */
